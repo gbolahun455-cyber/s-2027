@@ -7,12 +7,11 @@
 <meta name="theme-color" content="#6827D9">
 <title>S 2027 | SODIQ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
 --purple:#6827D9;--dark:#351078;--light:#F2EDFA;
 --white:#fff;--text:#282332;--muted:#77717f;
---border:#e9e3f0;--green:#159b65;--red:#d83d50;
+--border:#e9e3f0;--green:#159b65;--red:#d83d50
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#faf9fc;color:var(--text)}
@@ -20,7 +19,6 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
-
 .auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#faf8ff,#eee6fc)}
 .auth-card{width:100%;max-width:430px;background:white;padding:30px 24px;border-radius:22px;box-shadow:0 15px 55px #35107815}
 .brand{text-align:center;margin-bottom:25px}
@@ -39,7 +37,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .message{padding:12px;border-radius:10px;font-size:13px;margin:12px 0;display:none;line-height:1.5}
 .message.error{display:block;background:#fff0f1;color:var(--red)}
 .message.success{display:block;background:#eafaf2;color:#087a49}
-
 .topbar{background:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .top-brand{color:var(--purple);font-size:21px;font-weight:900}
 .top-brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:4px}
@@ -51,7 +48,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .hero{background:linear-gradient(120deg,#4d16a6,#8549e8);color:white;padding:25px;border-radius:18px;margin-bottom:24px}
 .hero h2{font-size:22px;margin-bottom:10px}
 .hero p{font-size:13px;line-height:1.7}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 14px}
 .section-title h3{font-size:17px}
 .section-title span{font-size:12px;color:var(--muted)}
 .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -80,7 +77,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff3dc;color:#95600a;font-size:10px;font-weight:bold;margin-top:7px}
 .empty{background:white;border:1px dashed #cbb8e8;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .status-card{background:white;border:1px solid var(--border);padding:16px;border-radius:13px;font-size:13px;line-height:1.9}
-
 .data-panel{background:white;border:1px solid var(--border);padding:18px;border-radius:15px;margin-bottom:18px}
 .data-panel h3{font-size:17px;margin-bottom:8px}
 .data-panel .intro{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}
@@ -88,7 +84,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .plan-summary strong{color:var(--purple)}
 .plan-summary .total{font-size:21px;font-weight:bold;color:var(--purple)}
 .notice{font-size:12px;color:#855b15;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.6;margin-top:12px}
-
 .network-heading{font-size:13px;font-weight:bold;margin-bottom:11px}
 .network-slider{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 13px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:15px}
 .network-slider::-webkit-scrollbar{display:none}
@@ -104,8 +99,20 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .airtel-logo{background:#e32636}
 .nine-logo{background:#6b7280}
 .network-status{font-size:12px;color:var(--muted);margin:-3px 0 14px}
+.api-panel{background:white;border:1px solid var(--border);border-radius:15px;padding:18px;margin:22px 0}
+.api-panel h3{font-size:17px;margin-bottom:9px}
+.api-panel p{font-size:12px;color:var(--muted);line-height:1.6}
+.api-form{margin-top:15px}
+.api-website{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+.api-website h4{font-size:14px;margin-bottom:6px}
+.api-website p{overflow-wrap:anywhere;margin-top:5px}
+.api-key-box{background:#f5efff;border:1px solid #d9c8f6;border-radius:10px;padding:14px;margin-top:12px}
+.api-key-box code{display:block;overflow-wrap:anywhere;font-size:12px;margin:10px 0}
+.api-docs{background:#f7f5fa;padding:13px;border-radius:10px;margin-top:12px}
+.api-docs code{overflow-wrap:anywhere}
+.api-endpoint{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.6}
+.api-endpoint:last-child{border:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-
 @media(max-width:600px){
 .quick-grid{grid-template-columns:repeat(2,1fr)}
 .service-list{grid-template-columns:1fr}
@@ -114,7 +121,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 }
 </style>
 </head>
-
 <body>
 
 <section id="authScreen" class="auth-screen">
@@ -124,7 +130,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <h1>S 2027</h1>
 <p>CONNECT • PAY • TRANSACT • MORE</p>
 </div>
-
 <div id="registerPanel">
 <h2>Create account</h2>
 <p class="subheading">Join the S 2027 service platform.</p>
@@ -137,7 +142,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </form>
 <div class="switch">Already registered? <button id="showLogin" type="button">Sign in</button></div>
 </div>
-
 <div id="loginPanel" class="hidden">
 <h2>Welcome back</h2>
 <p class="subheading">Sign in to continue to S 2027.</p>
@@ -157,7 +161,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="top-brand">S 2027<small>POWERED BY SLITEHUB</small></div>
 <button class="logout" id="logoutBtn">Sign out</button>
 </header>
-
 <main class="container">
 <div class="welcome">
 <h2>Hello, <span id="userName">User</span> 👋</h2>
@@ -169,6 +172,49 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p>One platform for digital services and everyday transactions.</p>
 <p style="margin-top:12px;font-weight:bold">CONNECT • PAY • TRANSACT • MORE</p>
 </div>
+
+<!-- DEVELOPER API -->
+<section class="api-panel" id="developerApiPanel">
+<span class="admin-label">DEVELOPER SERVICES</span>
+<h3>Connect your website to S 2027</h3>
+<p>Register your VTU website and integrate S 2027 services using your own API credentials.</p>
+<form id="apiRegisterForm" class="api-form">
+<div class="field">
+<label for="apiWebsiteName">Website name</label>
+<input id="apiWebsiteName" required maxlength="80" placeholder="Example: My VTU Website">
+</div>
+<div class="field">
+<label for="apiWebsiteUrl">Website URL</label>
+<input id="apiWebsiteUrl" type="url" required placeholder="https://example.com">
+</div>
+<button class="primary" id="apiRegisterBtn">Register website</button>
+</form>
+<div id="apiMessage" class="message" role="status"></div>
+<div id="newApiKey" class="api-key-box hidden">
+<strong>Your new API key</strong>
+<p>Copy it now. It will not be displayed again.</p>
+<code id="newApiKeyValue"></code>
+<button class="action" id="copyApiKeyBtn" type="button">Copy API key</button>
+</div>
+<div class="section-title">
+<h3>My connected websites</h3>
+<button class="action secondary" id="refreshApiBtn" type="button">Refresh</button>
+</div>
+<div id="apiWebsiteList"><div class="empty">Loading your API websites...</div></div>
+<div class="api-docs">
+<strong>S 2027 API documentation</strong>
+<p style="margin-top:8px">Base URL</p>
+<code id="apiBaseUrl"></code>
+<p style="margin-top:10px">Authentication</p>
+<code>Authorization: Token YOUR_API_KEY</code>
+<div class="api-endpoint"><strong>GET /docs</strong><br>Read API documentation.</div>
+<div class="api-endpoint"><strong>GET /services</strong><br>Get active services and selling prices.</div>
+<div class="api-endpoint"><strong>GET /plans</strong><br>Get available data plans.</div>
+<div class="api-endpoint"><strong>GET /balance</strong><br>Check your website API wallet balance.</div>
+<div class="api-endpoint"><strong>POST /orders</strong><br>Order endpoint — currently disabled pending wallet and fulfilment verification.</div>
+<p style="margin-top:10px">Keep your API key on your website's server. Never put it in public JavaScript or expose it to visitors.</p>
+</div>
+</section>
 
 <div class="section-title"><h3>Quick services</h3><span>S 2027</span></div>
 <div class="quick-grid">
@@ -184,7 +230,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <section id="adminPanel" class="hidden">
 <div class="section-title"><h3>Administrator centre</h3><span>Restricted access</span></div>
-
 <div class="panel admin-panel">
 <span class="admin-label">ADMINISTRATOR</span>
 <h3>SMEAPI provider connection</h3>
@@ -195,29 +240,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 <div id="providerResult" class="result hidden" role="status"></div>
 </div>
-
-<!-- SAFE DRY-RUN VALIDATOR -->
 <div class="panel admin-panel">
 <span class="admin-label">SAFE TEST — NO PAYMENT</span>
 <h3>Data purchase dry-run validator</h3>
-<p>Select a published data plan and enter a recipient number to validate the purchase details. This test does not contact SMEAPI, charge a wallet or create a transaction.</p>
-
+<p>Select a published data plan and enter a recipient number to validate purchase details. This test does not contact SMEAPI, charge a wallet or create a transaction.</p>
 <div class="field" style="margin-top:14px">
 <label for="dryRunPlan">Select data plan</label>
-<select id="dryRunPlan">
-<option value="">Loading data plans...</option>
-</select>
+<select id="dryRunPlan"><option value="">Loading data plans...</option></select>
 </div>
-
 <div class="field">
 <label for="dryRunPhone">Recipient phone number</label>
 <input id="dryRunPhone" type="tel" inputmode="numeric" placeholder="08012345678" maxlength="14">
 </div>
-
 <button class="action" id="dryRunBtn" type="button">Run safe validation</button>
 <div id="dryRunResult" class="result hidden" role="status"></div>
 </div>
-
 <div class="panel">
 <h3>Staged provider catalogue</h3>
 <p>Review provider items before publishing. Only eligible data plans with verified vendor prices can be approved.</p>
@@ -227,60 +264,31 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </section>
 
 <div class="section-title"><h3>Buy data</h3><span id="dataPlanCount">Loading plans...</span></div>
-
 <section class="data-panel">
 <h3>Select a network</h3>
 <p class="intro">Swipe left or right to choose your preferred network. Only available plans for that network will be displayed.</p>
-
 <div class="network-heading">Available networks</div>
-
 <div class="network-slider" id="networkSlider">
-<button type="button" class="network-card selected" data-network="MTN">
-<span class="network-logo mtn-logo">M</span>
-<strong>MTN</strong>
-<small id="mtnCount">Loading...</small>
-</button>
-
-<button type="button" class="network-card" data-network="GLO">
-<span class="network-logo glo-logo">G</span>
-<strong>Glo</strong>
-<small id="gloCount">Loading...</small>
-</button>
-
-<button type="button" class="network-card" data-network="AIRTEL">
-<span class="network-logo airtel-logo">A</span>
-<strong>Airtel</strong>
-<small id="airtelCount">Loading...</small>
-</button>
-
-<button type="button" class="network-card" data-network="9MOBILE">
-<span class="network-logo nine-logo">9</span>
-<strong>9mobile</strong>
-<small id="nineCount">Coming soon</small>
-</button>
+<button type="button" class="network-card selected" data-network="MTN"><span class="network-logo mtn-logo">M</span><strong>MTN</strong><small id="mtnCount">Loading...</small></button>
+<button type="button" class="network-card" data-network="GLO"><span class="network-logo glo-logo">G</span><strong>Glo</strong><small id="gloCount">Loading...</small></button>
+<button type="button" class="network-card" data-network="AIRTEL"><span class="network-logo airtel-logo">A</span><strong>Airtel</strong><small id="airtelCount">Loading...</small></button>
+<button type="button" class="network-card" data-network="9MOBILE"><span class="network-logo nine-logo">9</span><strong>9mobile</strong><small id="nineCount">Coming soon</small></button>
 </div>
-
 <p class="network-status" id="networkStatus">Showing MTN data plans.</p>
-
 <div class="field">
 <label for="dataPlanSelect">Available data plans</label>
-<select id="dataPlanSelect">
-<option value="">Loading data plans...</option>
-</select>
+<select id="dataPlanSelect"><option value="">Loading data plans...</option></select>
 </div>
-
 <div id="dataPlanSummary" class="plan-summary hidden">
 <p>Selected plan: <strong id="selectedPlanName"></strong></p>
 <p>Network: <strong id="selectedNetworkName"></strong></p>
 <p>Service: <strong>Data</strong></p>
 <p class="total" id="selectedPlanPrice"></p>
 </div>
-
 <div class="field">
 <label for="dataPhone">Recipient phone number</label>
 <input id="dataPhone" type="tel" inputmode="numeric" placeholder="Enter recipient phone number" maxlength="14">
 </div>
-
 <div id="dataOrderSummary" class="plan-summary hidden">
 <h3>Order summary</h3>
 <p>Plan: <strong id="summaryPlan"></strong></p>
@@ -288,16 +296,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p>Recipient: <strong id="summaryPhone"></strong></p>
 <p>Total: <strong id="summaryPrice"></strong></p>
 </div>
-
 <button class="primary" id="dataContinueBtn" disabled>Continue to payment</button>
 <div class="notice" id="dataNotice">Purchases are not enabled yet. Payment and provider fulfilment must pass testing before customers can pay.</div>
 <div id="dataMessage" class="message" role="status"></div>
 </section>
 
 <div class="section-title"><h3>Other available services</h3><span>Approved catalogue</span></div>
-<div id="serviceList" class="service-list">
-<div class="empty">Loading available services...</div>
-</div>
+<div id="serviceList" class="service-list"><div class="empty">Loading available services...</div></div>
 
 <div class="section-title"><h3>Account status</h3></div>
 <div class="status-card">
@@ -307,7 +312,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p>Payment and purchase features will appear after their integrations have passed testing.</p>
 </div>
 </main>
-
 <footer>
 S 2027 — NEW STYLE OF SERVICE<br>
 Powered by SLITEHUB<br>
@@ -320,6 +324,7 @@ Powered by SLITEHUB<br>
 
 const SUPABASE_URL="https://dklggiydbhmzhdlpnmey.supabase.co";
 const SUPABASE_KEY="sb_publishable_BSI8rZ744tG_5q6QOD2E0w_qgD1XYEQ";
+const API_BASE=SUPABASE_URL+"/functions/v1/s2027-developer-api";
 
 if(!window.supabase){
 document.body.innerHTML="<p style='padding:30px'>Unable to load the application library. Check your internet connection and refresh.</p>";
@@ -334,6 +339,9 @@ let isAdmin=false;
 let selectedDataPlan=null;
 let dataPlans=[];
 let selectedNetwork="MTN";
+let latestCreatedApiKey="";
+
+$("apiBaseUrl").textContent=API_BASE;
 
 function showMessage(text,type="error"){
 $("authMessage").textContent=text;
@@ -366,7 +374,6 @@ $("loginPanel").classList.add("hidden");
 $("registerPanel").classList.remove("hidden");
 clearMessage();
 }
-
 $("showLogin").addEventListener("click",showLoginPanel);
 $("showRegister").addEventListener("click",showRegisterPanel);
 
@@ -377,56 +384,189 @@ if(className)el.className=className;
 parent.appendChild(el);
 return el;
 }
-
 function formatNaira(value){
 return "₦"+Number(value).toLocaleString("en-NG",{
-minimumFractionDigits:2,
-maximumFractionDigits:2
+minimumFractionDigits:2,maximumFractionDigits:2
 });
 }
+
+/* DEVELOPER API MANAGEMENT */
+
+function showApiMessage(message,type="error"){
+const box=$("apiMessage");
+box.textContent=message;
+box.className="message "+type;
+}
+
+async function apiManage(action,extra={}){
+const {data,error}=await db.functions.invoke("s2027-api-manage",{
+body:{action,...extra}
+});
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
+return data;
+}
+
+function showNewApiKey(key){
+latestCreatedApiKey=key;
+$("newApiKeyValue").textContent=key;
+$("newApiKey").classList.remove("hidden");
+}
+
+async function loadApiWebsites(){
+const box=$("apiWebsiteList");
+box.innerHTML='<div class="empty">Loading your websites...</div>';
+
+try{
+const result=await apiManage("list");
+const websites=result.websites||[];
+box.innerHTML="";
+
+if(!websites.length){
+box.innerHTML='<div class="empty">You have not registered a website yet.</div>';
+return;
+}
+
+websites.forEach(site=>{
+const card=document.createElement("div");
+card.className="api-website";
+addTextElement(card,"h4",site.website_name);
+addTextElement(card,"p",site.website_url);
+addTextElement(card,"p","Connection status: "+site.status);
+addTextElement(card,"p","API wallet balance: "+formatNaira(site.wallet_balance));
+
+const actions=document.createElement("div");
+actions.className="action-row";
+
+function addApiAction(label,action,style){
+const btn=document.createElement("button");
+btn.type="button";
+btn.className="action "+(style||"secondary");
+btn.textContent=label;
+
+btn.addEventListener("click",async()=>{
+if(action==="revoke"&&!confirm("Permanently revoke this website's API access?"))return;
+
+btn.disabled=true;
+btn.textContent="Please wait...";
+
+try{
+if(action==="rotate_key"){
+const result=await apiManage("rotate_key",{website_id:site.id});
+showNewApiKey(result.api.key);
+alert("Your new API key has been created. Save it securely.");
+}else{
+await apiManage(action,{website_id:site.id});
+}
+await loadApiWebsites();
+}catch(error){
+alert(error.message||"Request failed.");
+btn.disabled=false;
+btn.textContent=label;
+}
+});
+actions.appendChild(btn);
+}
+
+if(site.status==="active"){
+addApiAction("Rotate API key","rotate_key");
+addApiAction("Suspend","suspend");
+}else if(site.status==="suspended"){
+addApiAction("Reactivate","resume");
+}
+if(site.status!=="revoked"){
+addApiAction("Revoke","revoke","danger");
+}
+card.appendChild(actions);
+box.appendChild(card);
+});
+}catch(error){
+console.error("API website loading:",error);
+box.innerHTML="";
+addTextElement(box,"div","Unable to load your websites: "+(error.message||"Unknown error"),"empty");
+}
+}
+
+$("apiRegisterForm").addEventListener("submit",async event=>{
+event.preventDefault();
+
+const button=$("apiRegisterBtn");
+const name=$("apiWebsiteName").value.trim();
+const website=$("apiWebsiteUrl").value.trim();
+
+if(!name||!website){
+showApiMessage("Enter your website name and URL.");
+return;
+}
+
+button.disabled=true;
+button.textContent="Registering...";
+$("newApiKey").classList.add("hidden");
+latestCreatedApiKey="";
+
+try{
+const result=await apiManage("register",{
+website_name:name,
+website_url:website
+});
+showNewApiKey(result.api.key);
+showApiMessage("Website registered. Copy your API key and keep it private.","success");
+$("apiRegisterForm").reset();
+await loadApiWebsites();
+}catch(error){
+console.error("API registration:",error);
+showApiMessage(error.message||"Website registration failed.");
+}finally{
+button.disabled=false;
+button.textContent="Register website";
+}
+});
+
+$("copyApiKeyBtn").addEventListener("click",async()=>{
+if(!latestCreatedApiKey)return;
+try{
+await navigator.clipboard.writeText(latestCreatedApiKey);
+$("copyApiKeyBtn").textContent="Copied";
+setTimeout(()=>{$("copyApiKeyBtn").textContent="Copy API key";},1800);
+}catch(error){
+showApiMessage("Clipboard access was blocked. Select and copy the key manually.");
+}
+});
+
+$("refreshApiBtn").addEventListener("click",loadApiWebsites);
 
 /* NETWORK HELPERS */
 
 function normalizeNetwork(value){
 const network=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-
 if(network==="MTN"||network.includes("MTN"))return "MTN";
 if(network==="GLO"||network.includes("GLO"))return "GLO";
 if(network==="AIRTEL"||network.includes("AIRTEL"))return "AIRTEL";
 if(network.includes("9MOBILE")||network.includes("ETISALAT"))return "9MOBILE";
-
 return "";
 }
-
 function getPlanNetwork(plan){
 const metadata=plan.provider_metadata||{};
 return normalizeNetwork(metadata.network_name||metadata.network||plan.name);
 }
-
 function getNetworkPlans(network){
 return dataPlans.filter(plan=>getPlanNetwork(plan)===network);
 }
-
 function updateNetworkCounts(){
 $("mtnCount").textContent=getNetworkPlans("MTN").length+" plans";
 $("gloCount").textContent=getNetworkPlans("GLO").length+" plans";
 $("airtelCount").textContent=getNetworkPlans("AIRTEL").length+" plans";
-
 const nineCount=getNetworkPlans("9MOBILE").length;
 $("nineCount").textContent=nineCount?nineCount+" plans":"Coming soon";
 }
-
 function selectNetwork(network){
 selectedNetwork=network;
-
 document.querySelectorAll(".network-card").forEach(card=>{
-const active=card.dataset.network===network;
-card.classList.toggle("selected",active);
+card.classList.toggle("selected",card.dataset.network===network);
 });
 
 const plans=getNetworkPlans(network);
 const select=$("dataPlanSelect");
-
 select.innerHTML="";
 selectedDataPlan=null;
 $("dataPlanSummary").classList.add("hidden");
@@ -443,7 +583,6 @@ return;
 }
 
 $("networkStatus").textContent="Showing "+network+" data plans.";
-
 const first=document.createElement("option");
 first.value="";
 first.textContent="Choose a "+network+" data plan";
@@ -458,16 +597,13 @@ select.appendChild(option);
 }
 
 document.querySelectorAll(".network-card").forEach(card=>{
-card.addEventListener("click",()=>{
-selectNetwork(card.dataset.network);
-});
+card.addEventListener("click",()=>selectNetwork(card.dataset.network));
 });
 
-/* AUTH AND DASHBOARD */
+/* DASHBOARD */
 
 async function loadDashboard(user){
 if(!user)return;
-
 currentUser=user;
 isAdmin=false;
 showDashboard();
@@ -488,7 +624,6 @@ $("accountRole").textContent="Account permissions could not be loaded.";
 $("serviceList").innerHTML='<div class="empty">Your account profile could not be loaded. Please refresh or sign in again.</div>';
 return;
 }
-
 if(!profile){
 $("accountRole").textContent="Account profile not found. Please contact support.";
 $("serviceList").innerHTML='<div class="empty">Your account profile is not ready. Please contact support.</div>';
@@ -496,7 +631,6 @@ return;
 }
 
 if(profile.full_name)$("userName").textContent=profile.full_name;
-
 isAdmin=profile.account_role==="admin";
 $("accountRole").textContent=isAdmin?"Account type: Administrator":"Account type: Customer";
 
@@ -505,21 +639,18 @@ $("adminPanel").classList.remove("hidden");
 await loadStaging();
 }
 
-await loadServices();
+await Promise.allSettled([loadServices(),loadApiWebsites()]);
 }
 
-/* LOAD SERVICE CATALOGUE */
+/* SERVICE CATALOGUE */
 
 async function loadServices(){
 const box=$("serviceList");
 const select=$("dataPlanSelect");
-
 box.innerHTML='<div class="empty">Loading other services...</div>';
 select.innerHTML='<option value="">Loading data plans...</option>';
-
 selectedDataPlan=null;
 dataPlans=[];
-
 $("dataPlanSummary").classList.add("hidden");
 $("dataOrderSummary").classList.add("hidden");
 $("dataPlanCount").textContent="Loading plans...";
@@ -538,21 +669,16 @@ return;
 }
 
 const allServices=data||[];
-
 dataPlans=allServices.filter(service=>
-service.service_type==="data"&&
-!service.is_variable_amount&&
-service.price_amount!==null
+service.service_type==="data"&&!service.is_variable_amount&&service.price_amount!==null
 );
 
 $("dataPlanCount").textContent=dataPlans.length+" plans available";
-
 updateNetworkCounts();
 if(isAdmin)populateDryRunPlans();
 selectNetwork(selectedNetwork);
 
 const otherServices=allServices.filter(service=>service.service_type!=="data");
-
 box.innerHTML="";
 
 if(!otherServices.length){
@@ -561,35 +687,25 @@ box.innerHTML='<div class="empty">Other services will appear here when they are 
 otherServices.forEach(service=>{
 const card=document.createElement("div");
 card.className="service-card";
-
 addTextElement(card,"h4",service.name||"Service");
 addTextElement(card,"p",service.description||"Available service");
-
-const priceText=service.is_variable_amount
-?"Choose amount at checkout"
-:service.price_amount!==null
-?formatNaira(service.price_amount)
-:"Price unavailable";
-
+const priceText=service.is_variable_amount?"Choose amount at checkout":service.price_amount!==null?formatNaira(service.price_amount):"Price unavailable";
 addTextElement(card,"p",priceText,"price");
 box.appendChild(card);
 });
 }
 }
 
-/* SAFE DRY-RUN VALIDATOR */
+/* SAFE DATA DRY RUN */
 
 function populateDryRunPlans(){
 const select=$("dryRunPlan");
 if(!select)return;
-
 select.innerHTML="";
-
 const first=document.createElement("option");
 first.value="";
 first.textContent="Choose a data plan";
 select.appendChild(first);
-
 dataPlans.forEach(plan=>{
 const option=document.createElement("option");
 option.value=plan.id;
@@ -603,21 +719,13 @@ if(!isAdmin||!currentUser){
 alert("Administrator access required.");
 return;
 }
-
 const planId=$("dryRunPlan").value;
 const phone=$("dryRunPhone").value.trim();
 const button=$("dryRunBtn");
 const result=$("dryRunResult");
 
-if(!planId){
-alert("Select a data plan first.");
-return;
-}
-
-if(!phone){
-alert("Enter a recipient phone number.");
-return;
-}
+if(!planId){alert("Select a data plan first.");return;}
+if(!phone){alert("Enter a recipient phone number.");return;}
 
 button.disabled=true;
 button.textContent="Validating...";
@@ -625,21 +733,12 @@ result.classList.remove("hidden");
 result.textContent="Running safe validation. No payment or provider request will be made.";
 
 try{
-const {data,error}=await db.functions.invoke(
-"smeapi-data-dry-run",
-{
-body:{
-catalogue_id:planId,
-customer_identifier:phone
-}
-}
-);
-
+const {data,error}=await db.functions.invoke("smeapi-data-dry-run",{
+body:{catalogue_id:planId,customer_identifier:phone}
+});
 if(error)throw error;
 if(!data)throw new Error("No response received.");
-
 result.textContent=JSON.stringify(data,null,2);
-
 }catch(err){
 console.error("Dry-run error:",err);
 result.textContent="Validation request failed: "+(err.message||"Unknown error");
@@ -648,14 +747,12 @@ button.disabled=false;
 button.textContent="Run safe validation";
 }
 }
-
 $("dryRunBtn").addEventListener("click",runDataDryRun);
 
-/* PLAN SELECTION */
+/* DATA PLAN SELECTION */
 
 function updateDataSelection(){
 const planId=$("dataPlanSelect").value;
-
 selectedDataPlan=dataPlans.find(plan=>plan.id===planId)||null;
 $("dataOrderSummary").classList.add("hidden");
 
@@ -668,56 +765,42 @@ return;
 $("selectedPlanName").textContent=selectedDataPlan.name;
 $("selectedNetworkName").textContent=selectedNetwork;
 $("selectedPlanPrice").textContent=formatNaira(selectedDataPlan.price_amount);
-
 $("dataPlanSummary").classList.remove("hidden");
-
 updateOrderSummary();
 }
 
 function updateOrderSummary(){
 const phone=$("dataPhone").value.trim();
-
 if(!selectedDataPlan||!phone){
 $("dataOrderSummary").classList.add("hidden");
 $("dataContinueBtn").disabled=true;
 return;
 }
-
 const digits=phone.replace(/\D/g,"");
-
 if(digits.length<10||digits.length>14){
 $("dataOrderSummary").classList.add("hidden");
 $("dataContinueBtn").disabled=true;
 return;
 }
-
 $("summaryPlan").textContent=selectedDataPlan.name;
 $("summaryNetwork").textContent=selectedNetwork;
 $("summaryPhone").textContent=phone;
 $("summaryPrice").textContent=formatNaira(selectedDataPlan.price_amount);
-
 $("dataOrderSummary").classList.remove("hidden");
 $("dataContinueBtn").disabled=true;
 }
-
 $("dataPlanSelect").addEventListener("change",updateDataSelection);
 $("dataPhone").addEventListener("input",updateOrderSummary);
-
 $("dataContinueBtn").addEventListener("click",()=>{
-$("dataNotice").textContent="Checkout is not available yet. Your selection is ready, but payment is disabled until the payment and fulfilment integrations are tested.";
+$("dataNotice").textContent="Checkout is not available yet. Payment and provider fulfilment are still disabled.";
 });
 
 /* ADMIN PROVIDER FUNCTIONS */
 
 async function providerAction(functionName,button,normalText){
-if(!isAdmin||!currentUser){
-alert("Administrator access required.");
-return;
-}
-
+if(!isAdmin||!currentUser){alert("Administrator access required.");return;}
 button.disabled=true;
 button.textContent="Please wait...";
-
 const result=$("providerResult");
 result.classList.remove("hidden");
 result.textContent="Contacting secure provider function...";
@@ -726,9 +809,7 @@ try{
 const {data,error}=await db.functions.invoke(functionName,{body:{}});
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
-
 result.textContent=JSON.stringify(data,null,2);
-
 if(functionName==="smeapi-sync-catalogue"){
 await loadStaging();
 await loadServices();
@@ -741,25 +822,19 @@ button.disabled=false;
 button.textContent=normalText;
 }
 }
-
 $("connectionBtn").addEventListener("click",()=>{
 providerAction("smeapi-connection-check",$("connectionBtn"),"Test SMEAPI connection");
 });
-
 $("syncBtn").addEventListener("click",async()=>{
 if(!isAdmin)return;
-
-const confirmed=confirm("Synchronise the SMEAPI data-plan catalogue into the review staging area? No services will be published automatically.");
-if(!confirmed)return;
-
+if(!confirm("Synchronise the SMEAPI data-plan catalogue into the review staging area? No services will be published automatically."))return;
 await providerAction("smeapi-sync-catalogue",$("syncBtn"),"Sync data catalogue");
 });
 
-/* ADMIN STAGING REVIEW */
+/* STAGING REVIEW */
 
 async function loadStaging(){
 if(!isAdmin||!currentUser)return;
-
 const box=$("stagingList");
 box.innerHTML='<div class="empty">Loading staged items...</div>';
 
@@ -774,87 +849,61 @@ console.error("Staging error:",error.message);
 box.innerHTML='<div class="empty">Could not load staged items. Check administrator permissions.</div>';
 return;
 }
-
 if(!data||!data.length){
 box.innerHTML='<div class="empty">No staged provider items found. Run the catalogue sync first.</div>';
 return;
 }
 
 box.innerHTML="";
-
 data.forEach(item=>{
 const card=document.createElement("div");
 card.className="staging-item";
-
 addTextElement(card,"h4",item.display_name||"Unnamed service");
-
 const details="Type: "+(item.service_family||"Unknown")+
 "\nNetwork: "+(item.network_name||"Not mapped")+
 "\nVendor price: "+(item.vendor_price_amount===null?"Not supplied":formatNaira(item.vendor_price_amount))+
 "\nCurrency: "+(item.currency||"Unknown");
-
 addTextElement(card,"p",details);
-
 addTextElement(card,"span",(item.review_status||"pending").replaceAll("_"," "),"badge");
 
 if(item.review_status!=="approved"&&item.review_status!=="rejected"){
 const actions=document.createElement("div");
 actions.className="staging-actions";
-
 const approve=document.createElement("button");
 approve.className="action";
 approve.textContent="Approve data plan";
 approve.disabled=!(item.service_family==="data"&&Number(item.vendor_price_amount)>0);
 approve.addEventListener("click",()=>reviewItem(item,"approve",approve));
-
 const reject=document.createElement("button");
 reject.className="action danger";
 reject.textContent="Reject";
 reject.addEventListener("click",()=>reviewItem(item,"reject",reject));
-
 actions.append(approve,reject);
 card.appendChild(actions);
 }
-
 box.appendChild(card);
 });
 }
 
 async function reviewItem(item,decision,button){
 if(!isAdmin||!currentUser)return;
-
-const promptText=decision==="approve"
-?"Enter a short review note confirming the vendor price and network mapping:"
-:"Enter a reason for rejecting this item:";
-
+const promptText=decision==="approve"?"Enter a short review note confirming the vendor price and network mapping:":"Enter a reason for rejecting this item:";
 let note=prompt(promptText);
 if(note===null)return;
-
 note=note.trim();
-
-if(note.length<5){
-alert("Please enter a review note of at least 5 characters.");
-return;
-}
+if(note.length<5){alert("Please enter a review note of at least 5 characters.");return;}
 
 button.disabled=true;
 button.textContent="Saving...";
-
 try{
 const {data,error}=await db.functions.invoke("s2027-admin-review-provider-catalogue",{
 body:{staging_id:item.id,decision,note}
 });
-
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
-
-alert(decision==="approve"
-?"Service approved and added to the customer catalogue."
-:"Staged item rejected.");
-
+alert(decision==="approve"?"Service approved and added to the customer catalogue.":"Staged item rejected.");
 await loadStaging();
 await loadServices();
-
 }catch(err){
 console.error("Review error:",err);
 alert("Review failed: "+(err.message||"Unknown error"));
@@ -862,7 +911,6 @@ button.disabled=false;
 button.textContent=decision==="approve"?"Approve data plan":"Reject";
 }
 }
-
 $("refreshStagingBtn").addEventListener("click",loadStaging);
 
 /* REGISTRATION */
@@ -870,29 +918,18 @@ $("refreshStagingBtn").addEventListener("click",loadStaging);
 $("registerForm").addEventListener("submit",async event=>{
 event.preventDefault();
 clearMessage();
-
 const button=$("registerBtn");
 const fullName=$("regName").value.trim();
 const phone=$("regPhone").value.trim();
 const email=$("regEmail").value.trim();
 const password=$("regPassword").value;
-
-if(password.length<8){
-showMessage("Password must contain at least 8 characters.");
-return;
-}
-
+if(password.length<8){showMessage("Password must contain at least 8 characters.");return;}
 setLoading(button,true,"Create account");
-
 try{
 const {data,error}=await db.auth.signUp({
-email,
-password,
-options:{data:{full_name:fullName,phone}}
+email,password,options:{data:{full_name:fullName,phone}}
 });
-
 if(error)throw error;
-
 if(data.session&&data.user){
 showMessage("Account created successfully.","success");
 await loadDashboard(data.user);
@@ -911,20 +948,15 @@ setLoading(button,false,"Create account");
 $("loginForm").addEventListener("submit",async event=>{
 event.preventDefault();
 clearMessage();
-
 const button=$("loginBtn");
 setLoading(button,true,"Sign in");
-
 try{
 const {data,error}=await db.auth.signInWithPassword({
 email:$("loginEmail").value.trim(),
 password:$("loginPassword").value
 });
-
 if(error)throw error;
-
 await loadDashboard(data.user);
-
 }catch(err){
 showMessage(err.message||"Sign in failed.");
 }finally{
@@ -937,16 +969,13 @@ setLoading(button,false,"Sign in");
 $("logoutBtn").addEventListener("click",async()=>{
 const button=$("logoutBtn");
 button.disabled=true;
-
 try{
 const {error}=await db.auth.signOut();
 if(error)throw error;
-
 currentUser=null;
 isAdmin=false;
 showAuth();
 showLoginPanel();
-
 }catch(err){
 alert("Unable to sign out: "+err.message);
 }finally{
@@ -958,12 +987,10 @@ button.disabled=false;
 
 async function startApp(){
 const {data,error}=await db.auth.getSession();
-
 if(error){
 console.error("Session error:",error.message);
 return;
 }
-
 if(data.session?.user){
 await loadDashboard(data.session.user);
 }else{
