@@ -18,6 +18,7 @@
 body{font-family:Arial,sans-serif;background:#faf9fc;color:var(--text)}
 button,input{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
 .auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#faf8ff,#eee6fc)}
 .auth-card{width:100%;max-width:430px;background:white;padding:30px 24px;border-radius:22px;box-shadow:0 15px 55px #35107815}
@@ -32,7 +33,6 @@ button{cursor:pointer}
 .field input{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;outline:none}
 .field input:focus{border-color:var(--purple)}
 .primary{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(110deg,#6827d9,#854be8);color:white;font-weight:bold}
-.primary:disabled{opacity:.6}
 .switch{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
 .switch button{border:0;background:none;color:var(--purple);font-weight:bold}
 .message{padding:12px;border-radius:10px;font-size:13px;margin:12px 0;display:none;line-height:1.5}
@@ -70,11 +70,10 @@ button{cursor:pointer}
 .action{padding:11px 13px;border:0;border-radius:9px;background:var(--purple);color:white;font-size:12px;font-weight:bold}
 .action.secondary{background:#eee5ff;color:var(--purple)}
 .action.danger{background:#fff0f1;color:var(--red)}
-.action:disabled{opacity:.5;cursor:wait}
-.result{font-size:12px;padding:11px;border-radius:9px;background:#f6f2fc;margin-top:12px;white-space:pre-wrap;line-height:1.5}
+.result{font-size:12px;padding:11px;border-radius:9px;background:#f6f2fc;margin-top:12px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
 .staging-item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
 .staging-item h4{font-size:14px;margin-bottom:7px}
-.staging-item p{font-size:12px;color:var(--muted);line-height:1.7}
+.staging-item p{font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-line}
 .staging-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff3dc;color:#95600a;font-size:10px;font-weight:bold;margin-top:7px}
 .empty{background:white;border:1px dashed #cbb8e8;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
@@ -103,20 +102,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p class="subheading">Join the S 2027 service platform.</p>
 <form id="registerForm">
 <div class="field">
-<label>Full name</label>
-<input id="regName" required placeholder="Your full name">
+<label for="regName">Full name</label>
+<input id="regName" autocomplete="name" required placeholder="Your full name">
 </div>
 <div class="field">
-<label>Phone number</label>
-<input id="regPhone" type="tel" required placeholder="08012345678">
+<label for="regPhone">Phone number</label>
+<input id="regPhone" type="tel" autocomplete="tel" required placeholder="08012345678">
 </div>
 <div class="field">
-<label>Email address</label>
-<input id="regEmail" type="email" required placeholder="you@example.com">
+<label for="regEmail">Email address</label>
+<input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com">
 </div>
 <div class="field">
-<label>Password</label>
-<input id="regPassword" type="password" minlength="8" required placeholder="Minimum 8 characters">
+<label for="regPassword">Password</label>
+<input id="regPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimum 8 characters">
 </div>
 <button class="primary" id="registerBtn">Create account</button>
 </form>
@@ -128,18 +127,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p class="subheading">Sign in to continue to S 2027.</p>
 <form id="loginForm">
 <div class="field">
-<label>Email address</label>
-<input id="loginEmail" type="email" required>
+<label for="loginEmail">Email address</label>
+<input id="loginEmail" type="email" autocomplete="email" required>
 </div>
 <div class="field">
-<label>Password</label>
-<input id="loginPassword" type="password" required>
+<label for="loginPassword">Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" required>
 </div>
 <button class="primary" id="loginBtn">Sign in</button>
 </form>
 <div class="switch">New to S 2027? <button id="showRegister" type="button">Create account</button></div>
 </div>
-<div id="authMessage" class="message"></div>
+
+<div id="authMessage" class="message" role="status"></div>
 </div>
 </section>
 
@@ -173,9 +173,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="quick-card"><div class="emoji">🎧</div><strong>Support</strong></div>
 </div>
 
-<!-- ADMIN CONTROL PANEL: only displayed to profiles.account_role = admin -->
 <section id="adminPanel" class="hidden">
 <div class="section-title"><h3>Administrator centre</h3><span>Restricted access</span></div>
+
 <div class="panel admin-panel">
 <span class="admin-label">ADMINISTRATOR</span>
 <h3>SMEAPI provider connection</h3>
@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <button class="action" id="connectionBtn">Test SMEAPI connection</button>
 <button class="action secondary" id="syncBtn">Sync data catalogue</button>
 </div>
-<div id="providerResult" class="result hidden"></div>
+<div id="providerResult" class="result hidden" role="status"></div>
 </div>
 
 <div class="panel">
@@ -208,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="status-card">
 <p>● Account signed in</p>
 <p id="accountEmail"></p>
-<p id="accountRole"></p>
+<p id="accountRole">Checking account permissions...</p>
 <p>Payment and purchase features will appear after their integrations have passed testing.</p>
 </div>
 </main>
@@ -221,55 +221,85 @@ Powered by SLITEHUB<br>
 </section>
 
 <script>
+"use strict";
+
 const SUPABASE_URL="https://dklggiydbhmzhdlpnmey.supabase.co";
 const SUPABASE_KEY="sb_publishable_BSI8rZ744tG_5q6QOD2E0w_qgD1XYEQ";
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+if(!window.supabase){
+document.body.innerHTML="<p style='padding:30px'>Unable to load the application library. Check your internet connection and refresh.</p>";
+throw new Error("Supabase library did not load.");
+}
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const $=id=>document.getElementById(id);
 let currentUser=null;
 let isAdmin=false;
+let authReady=false;
 
-function message(text,type="error"){
+function showMessage(text,type="error"){
 $("authMessage").textContent=text;
 $("authMessage").className="message "+type;
 }
+
 function clearMessage(){
 $("authMessage").textContent="";
 $("authMessage").className="message";
 }
-function setLoading(button,loading,normal){
+
+function setLoading(button,loading,normalText){
 button.disabled=loading;
-button.textContent=loading?"Please wait...":normal;
+button.textContent=loading?"Please wait...":normalText;
 }
+
 function showDashboard(){
 $("authScreen").classList.add("hidden");
 $("dashboard").classList.remove("hidden");
 }
+
 function showAuth(){
 $("dashboard").classList.add("hidden");
 $("authScreen").classList.remove("hidden");
 $("adminPanel").classList.add("hidden");
 }
 
-$("showLogin").onclick=()=>{
+function showLoginPanel(){
 $("registerPanel").classList.add("hidden");
 $("loginPanel").classList.remove("hidden");
 clearMessage();
-};
-$("showRegister").onclick=()=>{
+}
+
+function showRegisterPanel(){
 $("loginPanel").classList.add("hidden");
 $("registerPanel").classList.remove("hidden");
 clearMessage();
-};
+}
+
+$("showLogin").addEventListener("click",showLoginPanel);
+$("showRegister").addEventListener("click",showRegisterPanel);
+
+function addTextElement(parent,tag,text,className){
+const el=document.createElement(tag);
+el.textContent=text;
+if(className)el.className=className;
+parent.appendChild(el);
+return el;
+}
 
 async function loadDashboard(user){
+if(!user)return;
+
 currentUser=user;
+isAdmin=false;
 showDashboard();
 
 $("accountEmail").textContent="Email: "+(user.email||"Not available");
 $("userName").textContent=user.user_metadata?.full_name||"User";
+$("accountRole").textContent="Checking account permissions...";
+$("adminPanel").classList.add("hidden");
 
-const {data:profile,error}=await supabase
+const {data:profile,error}=await db
 .from("profiles")
 .select("full_name,account_role")
 .eq("id",user.id)
@@ -278,19 +308,28 @@ const {data:profile,error}=await supabase
 if(error){
 console.error("Profile read error:",error.message);
 $("accountRole").textContent="Account permissions could not be loaded.";
+$("serviceList").innerHTML='<div class="empty">Your account profile could not be loaded. Please refresh or sign in again.</div>';
 return;
 }
 
-if(profile?.full_name)$("userName").textContent=profile.full_name;
+if(!profile){
+$("accountRole").textContent="Account profile not found. Please contact support.";
+$("serviceList").innerHTML='<div class="empty">Your account profile is not ready. Please contact support.</div>';
+return;
+}
 
-isAdmin=profile?.account_role==="admin";
-$("accountRole").textContent=isAdmin?"Account type: Administrator":"Account type: Customer";
+if(profile.full_name){
+$("userName").textContent=profile.full_name;
+}
+
+isAdmin=profile.account_role==="admin";
+$("accountRole").textContent=isAdmin
+?"Account type: Administrator"
+:"Account type: Customer";
 
 if(isAdmin){
 $("adminPanel").classList.remove("hidden");
 await loadStaging();
-}else{
-$("adminPanel").classList.add("hidden");
 }
 
 await loadServices();
@@ -300,60 +339,72 @@ async function loadServices(){
 const box=$("serviceList");
 box.innerHTML='<div class="empty">Loading approved services...</div>';
 
-const {data,error}=await supabase
+const {data,error}=await db
 .from("service_catalog")
 .select("id,name,description,service_type,price_amount,is_variable_amount")
 .eq("is_active",true)
 .order("name");
 
 if(error){
+console.error("Catalogue error:",error.message);
 box.innerHTML='<div class="empty">Unable to load services. Please try again later.</div>';
-console.error(error);
 return;
 }
-if(!data?.length){
+
+if(!data||data.length===0){
 box.innerHTML='<div class="empty"><strong>No services are available yet.</strong><br>Our catalogue is being prepared. Please check again later.</div>';
 return;
 }
 
 box.innerHTML="";
+
 data.forEach(service=>{
 const card=document.createElement("div");
 card.className="service-card";
-const title=document.createElement("h4");
-title.textContent=service.name;
-const desc=document.createElement("p");
-desc.textContent=service.description||"Available service";
-const price=document.createElement("p");
-price.className="price";
-if(service.is_variable_amount)price.textContent="Choose amount at checkout";
-else if(service.price_amount!==null)price.textContent="₦"+Number(service.price_amount).toLocaleString("en-NG");
-else price.textContent="Price unavailable";
-card.append(title,desc,price);
+
+addTextElement(card,"h4",service.name||"Service");
+addTextElement(card,"p",service.description||"Available service");
+
+let priceText="Price unavailable";
+
+if(service.is_variable_amount){
+priceText="Choose amount at checkout";
+}else if(service.price_amount!==null){
+priceText="₦"+Number(service.price_amount).toLocaleString("en-NG");
+}
+
+addTextElement(card,"p",priceText,"price");
 box.appendChild(card);
 });
 }
 
-// ADMIN PROVIDER CONNECTION CHECK
 async function providerAction(functionName,button,normalText){
-if(!isAdmin){
+if(!isAdmin||!currentUser){
 alert("Administrator access required.");
 return;
 }
+
 button.disabled=true;
 button.textContent="Please wait...";
+
 const result=$("providerResult");
 result.classList.remove("hidden");
 result.textContent="Contacting secure provider function...";
 
 try{
-const {data,error}=await supabase.functions.invoke(functionName,{body:{}});
+const {data,error}=await db.functions.invoke(functionName,{body:{}});
+
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
+
 result.textContent=JSON.stringify(data,null,2);
-if(functionName==="smeapi-sync-catalogue")await loadStaging();
+
+if(functionName==="smeapi-sync-catalogue"){
+await loadStaging();
 await loadServices();
+}
 }catch(err){
+console.error(functionName+" error:",err);
 result.textContent="Request failed: "+(err.message||"Unknown error");
 }finally{
 button.disabled=false;
@@ -361,28 +412,37 @@ button.textContent=normalText;
 }
 }
 
-$("connectionBtn").onclick=()=>providerAction(
-"smeapi-connection-check",$("connectionBtn"),"Test SMEAPI connection"
+$("connectionBtn").addEventListener("click",()=>{
+providerAction(
+"smeapi-connection-check",
+$("connectionBtn"),
+"Test SMEAPI connection"
 );
+});
 
-$("syncBtn").onclick=async()=>{
+$("syncBtn").addEventListener("click",async()=>{
 if(!isAdmin)return;
+
 const confirmed=confirm(
 "Synchronise the SMEAPI data-plan catalogue into the review staging area? No services will be published automatically."
 );
-if(!confirmed)return;
-await providerAction(
-"smeapi-sync-catalogue",$("syncBtn"),"Sync data catalogue"
-);
-};
 
-// ADMIN STAGING REVIEW
+if(!confirmed)return;
+
+await providerAction(
+"smeapi-sync-catalogue",
+$("syncBtn"),
+"Sync data catalogue"
+);
+});
+
 async function loadStaging(){
-if(!isAdmin)return;
+if(!isAdmin||!currentUser)return;
+
 const box=$("stagingList");
 box.innerHTML='<div class="empty">Loading staged items...</div>';
 
-const {data,error}=await supabase
+const {data,error}=await db
 .from("provider_catalogue_staging")
 .select("id,service_family,display_name,network_name,vendor_price_amount,currency,review_status,review_note")
 .eq("provider","SMEAPI")
@@ -390,35 +450,38 @@ const {data,error}=await supabase
 .limit(100);
 
 if(error){
+console.error("Staging error:",error.message);
 box.innerHTML='<div class="empty">Could not load staged items. Check administrator permissions.</div>';
-console.error(error);
 return;
 }
-if(!data?.length){
+
+if(!data||data.length===0){
 box.innerHTML='<div class="empty">No staged provider items found. Run the catalogue sync first.</div>';
 return;
 }
 
 box.innerHTML="";
+
 data.forEach(item=>{
 const card=document.createElement("div");
 card.className="staging-item";
 
-const title=document.createElement("h4");
-title.textContent=item.display_name||"Unnamed service";
+addTextElement(card,"h4",item.display_name||"Unnamed service");
 
-const details=document.createElement("p");
-details.textContent=
+const details=
 "Type: "+(item.service_family||"Unknown")+
 "\nNetwork: "+(item.network_name||"Not mapped")+
-"\nVendor price: "+(item.vendor_price_amount===null?"Not supplied": "₦"+Number(item.vendor_price_amount).toLocaleString("en-NG"))+
+"\nVendor price: "+(
+item.vendor_price_amount===null
+?"Not supplied"
+:"₦"+Number(item.vendor_price_amount).toLocaleString("en-NG")
+)+
 "\nCurrency: "+(item.currency||"Unknown");
 
-const status=document.createElement("span");
-status.className="badge";
-status.textContent=(item.review_status||"pending").replaceAll("_"," ");
+addTextElement(card,"p",details);
 
-card.append(title,details,status);
+const status=(item.review_status||"pending").replaceAll("_"," ");
+addTextElement(card,"span",status,"badge");
 
 if(item.review_status!=="approved"&&item.review_status!=="rejected"){
 const actions=document.createElement("div");
@@ -427,31 +490,37 @@ actions.className="staging-actions";
 const approve=document.createElement("button");
 approve.className="action";
 approve.textContent="Approve data plan";
-approve.disabled=!(item.service_family==="data"&&Number(item.vendor_price_amount)>0);
-approve.onclick=()=>reviewItem(item,"approve",approve);
+approve.disabled=!(
+item.service_family==="data"&&
+Number(item.vendor_price_amount)>0
+);
+approve.addEventListener("click",()=>reviewItem(item,"approve",approve));
 
 const reject=document.createElement("button");
 reject.className="action danger";
 reject.textContent="Reject";
-reject.onclick=()=>reviewItem(item,"reject",reject);
+reject.addEventListener("click",()=>reviewItem(item,"reject",reject));
 
 actions.append(approve,reject);
 card.appendChild(actions);
 }
+
 box.appendChild(card);
 });
 }
 
 async function reviewItem(item,decision,button){
-if(!isAdmin)return;
+if(!isAdmin||!currentUser)return;
 
-let note=prompt(
-decision==="approve"?
-"Enter a short review note confirming the vendor price and network mapping:":
-"Enter a reason for rejecting this item:"
-);
+const promptText=decision==="approve"
+?"Enter a short review note confirming the vendor price and network mapping:"
+:"Enter a reason for rejecting this item:";
+
+let note=prompt(promptText);
 if(note===null)return;
+
 note=note.trim();
+
 if(note.length<5){
 alert("Please enter a review note of at least 5 characters.");
 return;
@@ -461,32 +530,43 @@ button.disabled=true;
 button.textContent="Saving...";
 
 try{
-const {data,error}=await supabase.functions.invoke(
+const {data,error}=await db.functions.invoke(
 "s2027-admin-review-provider-catalogue",
-{body:{staging_id:item.id,decision,note}}
+{
+body:{
+staging_id:item.id,
+decision,
+note
+}
+}
 );
+
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
 
-alert(decision==="approve"?
-"Service approved and added to the customer catalogue.":
-"Staged item rejected.");
+alert(
+decision==="approve"
+?"Service approved and added to the customer catalogue."
+:"Staged item rejected."
+);
 
 await loadStaging();
 await loadServices();
+
 }catch(err){
+console.error("Review error:",err);
 alert("Review failed: "+(err.message||"Unknown error"));
 button.disabled=false;
 button.textContent=decision==="approve"?"Approve data plan":"Reject";
 }
 }
 
-$("refreshStagingBtn").onclick=loadStaging;
+$("refreshStagingBtn").addEventListener("click",loadStaging);
 
-// REGISTRATION
-$("registerForm").addEventListener("submit",async e=>{
-e.preventDefault();
+$("registerForm").addEventListener("submit",async event=>{
+event.preventDefault();
 clearMessage();
+
 const button=$("registerBtn");
 const fullName=$("regName").value.trim();
 const phone=$("regPhone").value.trim();
@@ -494,82 +574,107 @@ const email=$("regEmail").value.trim();
 const password=$("regPassword").value;
 
 if(password.length<8){
-message("Password must contain at least 8 characters.");
+showMessage("Password must contain at least 8 characters.");
 return;
 }
+
 setLoading(button,true,"Create account");
 
 try{
-const {data,error}=await supabase.auth.signUp({
-email,password,
-options:{data:{full_name:fullName,phone}}
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{
+data:{
+full_name:fullName,
+phone
+}
+}
 });
+
 if(error)throw error;
 
-if(data.session){
-message("Account created successfully.","success");
+if(data.session&&data.user){
+showMessage("Account created successfully.","success");
 await loadDashboard(data.user);
 }else{
-message("Registration received. Check your email if verification is required by your account settings.","success");
+showMessage(
+"Registration received. Sign in after completing any email verification required by your account settings.",
+"success"
+);
 }
 }catch(err){
-message(err.message||"Registration failed.");
+showMessage(err.message||"Registration failed.");
 }finally{
 setLoading(button,false,"Create account");
 }
 });
 
-// LOGIN
-$("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
+$("loginForm").addEventListener("submit",async event=>{
+event.preventDefault();
 clearMessage();
+
 const button=$("loginBtn");
 setLoading(button,true,"Sign in");
 
 try{
-const {data,error}=await supabase.auth.signInWithPassword({
+const {data,error}=await db.auth.signInWithPassword({
 email:$("loginEmail").value.trim(),
 password:$("loginPassword").value
 });
+
 if(error)throw error;
+
 await loadDashboard(data.user);
 }catch(err){
-message(err.message||"Sign in failed.");
+showMessage(err.message||"Sign in failed.");
 }finally{
 setLoading(button,false,"Sign in");
 }
 });
 
-// LOGOUT
-$("logoutBtn").onclick=async()=>{
-const {error}=await supabase.auth.signOut();
-if(error){
-alert("Unable to sign out: "+error.message);
-return;
-}
+$("logoutBtn").addEventListener("click",async()=>{
+const button=$("logoutBtn");
+button.disabled=true;
+
+try{
+const {error}=await db.auth.signOut();
+if(error)throw error;
+
 currentUser=null;
 isAdmin=false;
 showAuth();
-$("registerPanel").classList.add("hidden");
-$("loginPanel").classList.remove("hidden");
-clearMessage();
-};
+showLoginPanel();
+}catch(err){
+alert("Unable to sign out: "+err.message);
+}finally{
+button.disabled=false;
+}
+});
 
-// RESTORE SESSION
 async function startApp(){
-const {data,error}=await supabase.auth.getSession();
+const {data,error}=await db.auth.getSession();
+
 if(error){
-console.error(error);
+console.error("Session error:",error.message);
 return;
 }
-if(data.session?.user)await loadDashboard(data.session.user);
+
+authReady=true;
+
+if(data.session?.user){
+await loadDashboard(data.session.user);
+}else{
+showAuth();
+}
 }
 
-supabase.auth.onAuthStateChange((event,session)=>{
+db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 currentUser=null;
 isAdmin=false;
 showAuth();
+showLoginPanel();
 }
 });
 
