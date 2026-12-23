@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,7 @@
 <meta name="theme-color" content="#6827D9">
 <title>S 2027 | SODIQ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
 --purple:#6827D9;--dark:#351078;--light:#F2EDFA;
@@ -19,6 +19,7 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
+
 .auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#faf8ff,#eee6fc)}
 .auth-card{width:100%;max-width:430px;background:white;padding:30px 24px;border-radius:22px;box-shadow:0 15px 55px #35107815}
 .brand{text-align:center;margin-bottom:25px}
@@ -37,6 +38,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .message{padding:12px;border-radius:10px;font-size:13px;margin:12px 0;display:none;line-height:1.5}
 .message.error{display:block;background:#fff0f1;color:var(--red)}
 .message.success{display:block;background:#eafaf2;color:#087a49}
+
 .topbar{background:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .top-brand{color:var(--purple);font-size:21px;font-weight:900}
 .top-brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:4px}
@@ -77,22 +79,52 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff3dc;color:#95600a;font-size:10px;font-weight:bold;margin-top:7px}
 .empty{background:white;border:1px dashed #cbb8e8;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .status-card{background:white;border:1px solid var(--border);padding:16px;border-radius:13px;font-size:13px;line-height:1.9}
+
+/* DATA SECTION */
 .data-panel{background:white;border:1px solid var(--border);padding:18px;border-radius:15px;margin-bottom:18px}
 .data-panel h3{font-size:17px;margin-bottom:8px}
 .data-panel .intro{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}
-.data-panel .field{margin-bottom:15px}
 .plan-summary{background:#f7f2ff;border:1px solid #e5d8fa;padding:15px;border-radius:12px;margin:14px 0;line-height:1.8}
 .plan-summary strong{color:var(--purple)}
 .plan-summary .total{font-size:21px;font-weight:bold;color:var(--purple)}
 .notice{font-size:12px;color:#855b15;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.6;margin-top:12px}
+
+/* NETWORK SLIDER */
+.network-heading{font-size:13px;font-weight:bold;margin-bottom:11px}
+.network-slider{
+display:flex;gap:12px;overflow-x:auto;padding:4px 2px 13px;
+scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+scrollbar-width:none;margin-bottom:15px
+}
+.network-slider::-webkit-scrollbar{display:none}
+.network-card{
+flex:0 0 112px;min-height:105px;border:2px solid var(--border);
+border-radius:15px;background:white;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:7px;
+scroll-snap-align:start;transition:.2s;position:relative
+}
+.network-card:active{transform:scale(.97)}
+.network-card.selected{border-color:var(--purple);background:#f5efff;box-shadow:0 5px 16px #6827d91c}
+.network-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:white;font-size:17px;font-weight:900}
+.network-card strong{font-size:12px}
+.network-card small{font-size:10px;color:var(--muted)}
+.network-card.selected:after{content:"✓";position:absolute;right:7px;top:6px;background:var(--purple);color:white;border-radius:50%;width:18px;height:18px;font-size:11px;display:grid;place-items:center}
+.mtn-logo{background:#ffca05;color:#222}
+.glo-logo{background:#00a85a}
+.airtel-logo{background:#e32636}
+.nine-logo{background:#6b7280}
+.network-status{font-size:12px;color:var(--muted);margin:-3px 0 14px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+
 @media(max-width:600px){
 .quick-grid{grid-template-columns:repeat(2,1fr)}
 .service-list{grid-template-columns:1fr}
 .container{padding-top:20px}
+.network-card{flex-basis:105px}
 }
 </style>
 </head>
+
 <body>
 
 <section id="authScreen" class="auth-screen">
@@ -172,6 +204,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 <div id="providerResult" class="result hidden" role="status"></div>
 </div>
+
 <div class="panel">
 <h3>Staged provider catalogue</h3>
 <p>Review provider items before publishing. Only eligible data plans with verified vendor prices can be approved.</p>
@@ -181,9 +214,40 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </section>
 
 <div class="section-title"><h3>Buy data</h3><span id="dataPlanCount">Loading plans...</span></div>
+
 <section class="data-panel">
-<h3>Select a data plan</h3>
-<p class="intro">Choose from the available data plans. Your selected plan and customer price will appear below.</p>
+<h3>Select a network</h3>
+<p class="intro">Swipe left or right to choose your preferred network. Only available plans for that network will be displayed.</p>
+
+<div class="network-heading">Available networks</div>
+
+<div class="network-slider" id="networkSlider">
+<button type="button" class="network-card selected" data-network="MTN">
+<span class="network-logo mtn-logo">M</span>
+<strong>MTN</strong>
+<small id="mtnCount">Loading...</small>
+</button>
+
+<button type="button" class="network-card" data-network="GLO">
+<span class="network-logo glo-logo">G</span>
+<strong>Glo</strong>
+<small id="gloCount">Loading...</small>
+</button>
+
+<button type="button" class="network-card" data-network="AIRTEL">
+<span class="network-logo airtel-logo">A</span>
+<strong>Airtel</strong>
+<small id="airtelCount">Loading...</small>
+</button>
+
+<button type="button" class="network-card" data-network="9MOBILE">
+<span class="network-logo nine-logo">9</span>
+<strong>9mobile</strong>
+<small id="nineCount">Coming soon</small>
+</button>
+</div>
+
+<p class="network-status" id="networkStatus">Showing MTN data plans.</p>
 
 <div class="field">
 <label for="dataPlanSelect">Available data plans</label>
@@ -194,6 +258,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <div id="dataPlanSummary" class="plan-summary hidden">
 <p>Selected plan: <strong id="selectedPlanName"></strong></p>
+<p>Network: <strong id="selectedNetworkName"></strong></p>
 <p>Service: <strong>Data</strong></p>
 <p class="total" id="selectedPlanPrice"></p>
 </div>
@@ -206,6 +271,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div id="dataOrderSummary" class="plan-summary hidden">
 <h3>Order summary</h3>
 <p>Plan: <strong id="summaryPlan"></strong></p>
+<p>Network: <strong id="summaryNetwork"></strong></p>
 <p>Recipient: <strong id="summaryPhone"></strong></p>
 <p>Total: <strong id="summaryPrice"></strong></p>
 </div>
@@ -249,10 +315,12 @@ throw new Error("Supabase library did not load.");
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+
 let currentUser=null;
 let isAdmin=false;
 let selectedDataPlan=null;
 let dataPlans=[];
+let selectedNetwork="MTN";
 
 function showMessage(text,type="error"){
 $("authMessage").textContent=text;
@@ -285,6 +353,7 @@ $("loginPanel").classList.add("hidden");
 $("registerPanel").classList.remove("hidden");
 clearMessage();
 }
+
 $("showLogin").addEventListener("click",showLoginPanel);
 $("showRegister").addEventListener("click",showRegisterPanel);
 
@@ -295,22 +364,110 @@ if(className)el.className=className;
 parent.appendChild(el);
 return el;
 }
+
 function formatNaira(value){
-return "₦"+Number(value).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+return "₦"+Number(value).toLocaleString("en-NG",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
 }
+
+/* NETWORK HELPERS */
+
+function normalizeNetwork(value){
+const network=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+
+if(network==="MTN"||network.includes("MTN"))return "MTN";
+if(network==="GLO"||network.includes("GLO"))return "GLO";
+if(network==="AIRTEL"||network.includes("AIRTEL"))return "AIRTEL";
+if(network.includes("9MOBILE")||network.includes("ETISALAT"))return "9MOBILE";
+
+return "";
+}
+
+function getPlanNetwork(plan){
+const metadata=plan.provider_metadata||{};
+return normalizeNetwork(metadata.network_name||metadata.network||plan.name);
+}
+
+function getNetworkPlans(network){
+return dataPlans.filter(plan=>getPlanNetwork(plan)===network);
+}
+
+function updateNetworkCounts(){
+$("mtnCount").textContent=getNetworkPlans("MTN").length+" plans";
+$("gloCount").textContent=getNetworkPlans("GLO").length+" plans";
+$("airtelCount").textContent=getNetworkPlans("AIRTEL").length+" plans";
+
+const nineCount=getNetworkPlans("9MOBILE").length;
+$("nineCount").textContent=nineCount?nineCount+" plans":"Coming soon";
+}
+
+function selectNetwork(network){
+selectedNetwork=network;
+
+document.querySelectorAll(".network-card").forEach(card=>{
+const active=card.dataset.network===network;
+card.classList.toggle("selected",active);
+});
+
+const plans=getNetworkPlans(network);
+const select=$("dataPlanSelect");
+
+select.innerHTML="";
+selectedDataPlan=null;
+$("dataPlanSummary").classList.add("hidden");
+$("dataOrderSummary").classList.add("hidden");
+$("dataContinueBtn").disabled=true;
+
+if(!plans.length){
+const option=document.createElement("option");
+option.value="";
+option.textContent="No plans available for this network yet";
+select.appendChild(option);
+$("networkStatus").textContent=network+" plans are not available yet.";
+return;
+}
+
+$("networkStatus").textContent="Showing "+network+" data plans.";
+
+const first=document.createElement("option");
+first.value="";
+first.textContent="Choose a "+network+" data plan";
+select.appendChild(first);
+
+plans.forEach(plan=>{
+const option=document.createElement("option");
+option.value=plan.id;
+option.textContent=plan.name+" — "+formatNaira(plan.price_amount);
+select.appendChild(option);
+});
+}
+
+document.querySelectorAll(".network-card").forEach(card=>{
+card.addEventListener("click",()=>{
+selectNetwork(card.dataset.network);
+});
+});
+
+/* AUTH AND DASHBOARD */
 
 async function loadDashboard(user){
 if(!user)return;
+
 currentUser=user;
 isAdmin=false;
 showDashboard();
+
 $("accountEmail").textContent="Email: "+(user.email||"Not available");
 $("userName").textContent=user.user_metadata?.full_name||"User";
 $("accountRole").textContent="Checking account permissions...";
 $("adminPanel").classList.add("hidden");
 
 const {data:profile,error}=await db.from("profiles")
-.select("full_name,account_role").eq("id",user.id).maybeSingle();
+.select("full_name,account_role")
+.eq("id",user.id)
+.maybeSingle();
 
 if(error){
 console.error("Profile read error:",error.message);
@@ -318,35 +475,46 @@ $("accountRole").textContent="Account permissions could not be loaded.";
 $("serviceList").innerHTML='<div class="empty">Your account profile could not be loaded. Please refresh or sign in again.</div>';
 return;
 }
+
 if(!profile){
 $("accountRole").textContent="Account profile not found. Please contact support.";
 $("serviceList").innerHTML='<div class="empty">Your account profile is not ready. Please contact support.</div>';
 return;
 }
+
 if(profile.full_name)$("userName").textContent=profile.full_name;
+
 isAdmin=profile.account_role==="admin";
 $("accountRole").textContent=isAdmin?"Account type: Administrator":"Account type: Customer";
+
 if(isAdmin){
 $("adminPanel").classList.remove("hidden");
 await loadStaging();
 }
+
 await loadServices();
 }
+
+/* LOAD SERVICE CATALOGUE */
 
 async function loadServices(){
 const box=$("serviceList");
 const select=$("dataPlanSelect");
+
 box.innerHTML='<div class="empty">Loading other services...</div>';
 select.innerHTML='<option value="">Loading data plans...</option>';
+
 selectedDataPlan=null;
 dataPlans=[];
+
 $("dataPlanSummary").classList.add("hidden");
 $("dataOrderSummary").classList.add("hidden");
 $("dataPlanCount").textContent="Loading plans...";
 
 const {data,error}=await db.from("service_catalog")
-.select("id,name,description,service_type,price_amount,is_variable_amount")
-.eq("is_active",true).order("name");
+.select("id,name,description,service_type,price_amount,is_variable_amount,provider_metadata")
+.eq("is_active",true)
+.order("name");
 
 if(error){
 console.error("Catalogue error:",error.message);
@@ -357,42 +525,50 @@ return;
 }
 
 const allServices=data||[];
-dataPlans=allServices.filter(s=>s.service_type==="data"&&!s.is_variable_amount&&s.price_amount!==null);
+
+dataPlans=allServices.filter(service=>
+service.service_type==="data"&&
+!service.is_variable_amount&&
+service.price_amount!==null
+);
+
 $("dataPlanCount").textContent=dataPlans.length+" plans available";
 
-select.innerHTML="";
-const defaultOption=document.createElement("option");
-defaultOption.value="";
-defaultOption.textContent=dataPlans.length?"Choose a data plan":"No data plans available";
-select.appendChild(defaultOption);
+updateNetworkCounts();
+selectNetwork(selectedNetwork);
 
-dataPlans.forEach((plan,index)=>{
-const option=document.createElement("option");
-option.value=plan.id;
-option.textContent=plan.name+" — "+formatNaira(plan.price_amount);
-select.appendChild(option);
-});
+const otherServices=allServices.filter(service=>service.service_type!=="data");
 
-const otherServices=allServices.filter(s=>s.service_type!=="data");
 box.innerHTML="";
+
 if(!otherServices.length){
 box.innerHTML='<div class="empty">Other services will appear here when they are added to the approved catalogue.</div>';
 }else{
 otherServices.forEach(service=>{
 const card=document.createElement("div");
 card.className="service-card";
+
 addTextElement(card,"h4",service.name||"Service");
 addTextElement(card,"p",service.description||"Available service");
-let priceText=service.is_variable_amount?"Choose amount at checkout":service.price_amount!==null?formatNaira(service.price_amount):"Price unavailable";
+
+const priceText=service.is_variable_amount
+?"Choose amount at checkout"
+:service.price_amount!==null
+?formatNaira(service.price_amount)
+:"Price unavailable";
+
 addTextElement(card,"p",priceText,"price");
 box.appendChild(card);
 });
 }
 }
 
+/* PLAN SELECTION */
+
 function updateDataSelection(){
 const planId=$("dataPlanSelect").value;
-selectedDataPlan=dataPlans.find(p=>p.id===planId)||null;
+
+selectedDataPlan=dataPlans.find(plan=>plan.id===planId)||null;
 $("dataOrderSummary").classList.add("hidden");
 
 if(!selectedDataPlan){
@@ -402,47 +578,71 @@ return;
 }
 
 $("selectedPlanName").textContent=selectedDataPlan.name;
+$("selectedNetworkName").textContent=selectedNetwork;
 $("selectedPlanPrice").textContent=formatNaira(selectedDataPlan.price_amount);
+
 $("dataPlanSummary").classList.remove("hidden");
+
 updateOrderSummary();
 }
+
 function updateOrderSummary(){
 const phone=$("dataPhone").value.trim();
+
 if(!selectedDataPlan||!phone){
 $("dataOrderSummary").classList.add("hidden");
 $("dataContinueBtn").disabled=true;
 return;
 }
+
 const digits=phone.replace(/\D/g,"");
+
 if(digits.length<10||digits.length>14){
 $("dataOrderSummary").classList.add("hidden");
 $("dataContinueBtn").disabled=true;
 return;
 }
+
 $("summaryPlan").textContent=selectedDataPlan.name;
+$("summaryNetwork").textContent=selectedNetwork;
 $("summaryPhone").textContent=phone;
 $("summaryPrice").textContent=formatNaira(selectedDataPlan.price_amount);
+
 $("dataOrderSummary").classList.remove("hidden");
+
+/* Payment remains disabled until full testing is complete. */
 $("dataContinueBtn").disabled=true;
 }
+
 $("dataPlanSelect").addEventListener("change",updateDataSelection);
 $("dataPhone").addEventListener("input",updateOrderSummary);
+
 $("dataContinueBtn").addEventListener("click",()=>{
 $("dataNotice").textContent="Checkout is not available yet. Your selection is ready, but payment is disabled until the payment and fulfilment integrations are tested.";
 });
 
+/* ADMIN PROVIDER FUNCTIONS */
+
 async function providerAction(functionName,button,normalText){
-if(!isAdmin||!currentUser){alert("Administrator access required.");return;}
+if(!isAdmin||!currentUser){
+alert("Administrator access required.");
+return;
+}
+
 button.disabled=true;
 button.textContent="Please wait...";
+
 const result=$("providerResult");
 result.classList.remove("hidden");
 result.textContent="Contacting secure provider function...";
+
 try{
 const {data,error}=await db.functions.invoke(functionName,{body:{}});
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
+
 result.textContent=JSON.stringify(data,null,2);
+
 if(functionName==="smeapi-sync-catalogue"){
 await loadStaging();
 await loadServices();
@@ -455,78 +655,120 @@ button.disabled=false;
 button.textContent=normalText;
 }
 }
-$("connectionBtn").addEventListener("click",()=>providerAction("smeapi-connection-check",$("connectionBtn"),"Test SMEAPI connection"));
+
+$("connectionBtn").addEventListener("click",()=>{
+providerAction("smeapi-connection-check",$("connectionBtn"),"Test SMEAPI connection");
+});
+
 $("syncBtn").addEventListener("click",async()=>{
 if(!isAdmin)return;
+
 const confirmed=confirm("Synchronise the SMEAPI data-plan catalogue into the review staging area? No services will be published automatically.");
 if(!confirmed)return;
+
 await providerAction("smeapi-sync-catalogue",$("syncBtn"),"Sync data catalogue");
 });
 
+/* ADMIN STAGING REVIEW */
+
 async function loadStaging(){
 if(!isAdmin||!currentUser)return;
+
 const box=$("stagingList");
 box.innerHTML='<div class="empty">Loading staged items...</div>';
+
 const {data,error}=await db.from("provider_catalogue_staging")
 .select("id,service_family,display_name,network_name,vendor_price_amount,currency,review_status,review_note")
-.eq("provider","SMEAPI").order("last_seen_at",{ascending:false}).limit(100);
+.eq("provider","SMEAPI")
+.order("last_seen_at",{ascending:false})
+.limit(100);
+
 if(error){
 console.error("Staging error:",error.message);
 box.innerHTML='<div class="empty">Could not load staged items. Check administrator permissions.</div>';
 return;
 }
+
 if(!data||!data.length){
 box.innerHTML='<div class="empty">No staged provider items found. Run the catalogue sync first.</div>';
 return;
 }
+
 box.innerHTML="";
+
 data.forEach(item=>{
 const card=document.createElement("div");
 card.className="staging-item";
+
 addTextElement(card,"h4",item.display_name||"Unnamed service");
+
 const details="Type: "+(item.service_family||"Unknown")+
 "\nNetwork: "+(item.network_name||"Not mapped")+
 "\nVendor price: "+(item.vendor_price_amount===null?"Not supplied":formatNaira(item.vendor_price_amount))+
 "\nCurrency: "+(item.currency||"Unknown");
+
 addTextElement(card,"p",details);
+
 addTextElement(card,"span",(item.review_status||"pending").replaceAll("_"," "),"badge");
+
 if(item.review_status!=="approved"&&item.review_status!=="rejected"){
 const actions=document.createElement("div");
 actions.className="staging-actions";
+
 const approve=document.createElement("button");
 approve.className="action";
 approve.textContent="Approve data plan";
 approve.disabled=!(item.service_family==="data"&&Number(item.vendor_price_amount)>0);
 approve.addEventListener("click",()=>reviewItem(item,"approve",approve));
+
 const reject=document.createElement("button");
 reject.className="action danger";
 reject.textContent="Reject";
 reject.addEventListener("click",()=>reviewItem(item,"reject",reject));
+
 actions.append(approve,reject);
 card.appendChild(actions);
 }
+
 box.appendChild(card);
 });
 }
 
 async function reviewItem(item,decision,button){
 if(!isAdmin||!currentUser)return;
-const promptText=decision==="approve"?"Enter a short review note confirming the vendor price and network mapping:":"Enter a reason for rejecting this item:";
+
+const promptText=decision==="approve"
+?"Enter a short review note confirming the vendor price and network mapping:"
+:"Enter a reason for rejecting this item:";
+
 let note=prompt(promptText);
 if(note===null)return;
+
 note=note.trim();
-if(note.length<5){alert("Please enter a review note of at least 5 characters.");return;}
+
+if(note.length<5){
+alert("Please enter a review note of at least 5 characters.");
+return;
+}
+
 button.disabled=true;
 button.textContent="Saving...";
+
 try{
 const {data,error}=await db.functions.invoke("s2027-admin-review-provider-catalogue",{
 body:{staging_id:item.id,decision,note}
 });
+
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
-alert(decision==="approve"?"Service approved and added to the customer catalogue.":"Staged item rejected.");
+
+alert(decision==="approve"
+?"Service approved and added to the customer catalogue."
+:"Staged item rejected.");
+
 await loadStaging();
 await loadServices();
+
 }catch(err){
 console.error("Review error:",err);
 alert("Review failed: "+(err.message||"Unknown error"));
@@ -534,67 +776,115 @@ button.disabled=false;
 button.textContent=decision==="approve"?"Approve data plan":"Reject";
 }
 }
+
 $("refreshStagingBtn").addEventListener("click",loadStaging);
+
+/* REGISTRATION */
 
 $("registerForm").addEventListener("submit",async event=>{
 event.preventDefault();
 clearMessage();
+
 const button=$("registerBtn");
 const fullName=$("regName").value.trim();
 const phone=$("regPhone").value.trim();
 const email=$("regEmail").value.trim();
 const password=$("regPassword").value;
-if(password.length<8){showMessage("Password must contain at least 8 characters.");return;}
+
+if(password.length<8){
+showMessage("Password must contain at least 8 characters.");
+return;
+}
+
 setLoading(button,true,"Create account");
+
 try{
-const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{data:{full_name:fullName,phone}}
+});
+
 if(error)throw error;
+
 if(data.session&&data.user){
 showMessage("Account created successfully.","success");
 await loadDashboard(data.user);
 }else{
 showMessage("Registration received. Sign in after completing any email verification required by your account settings.","success");
 }
-}catch(err){showMessage(err.message||"Registration failed.");}
-finally{setLoading(button,false,"Create account");}
+}catch(err){
+showMessage(err.message||"Registration failed.");
+}finally{
+setLoading(button,false,"Create account");
+}
 });
+
+/* LOGIN */
 
 $("loginForm").addEventListener("submit",async event=>{
 event.preventDefault();
 clearMessage();
+
 const button=$("loginBtn");
 setLoading(button,true,"Sign in");
+
 try{
 const {data,error}=await db.auth.signInWithPassword({
 email:$("loginEmail").value.trim(),
 password:$("loginPassword").value
 });
+
 if(error)throw error;
+
 await loadDashboard(data.user);
-}catch(err){showMessage(err.message||"Sign in failed.");}
-finally{setLoading(button,false,"Sign in");}
+
+}catch(err){
+showMessage(err.message||"Sign in failed.");
+}finally{
+setLoading(button,false,"Sign in");
+}
 });
+
+/* LOGOUT */
 
 $("logoutBtn").addEventListener("click",async()=>{
 const button=$("logoutBtn");
 button.disabled=true;
+
 try{
 const {error}=await db.auth.signOut();
 if(error)throw error;
+
 currentUser=null;
 isAdmin=false;
 showAuth();
 showLoginPanel();
-}catch(err){alert("Unable to sign out: "+err.message);}
-finally{button.disabled=false;}
+
+}catch(err){
+alert("Unable to sign out: "+err.message);
+}finally{
+button.disabled=false;
+}
 });
+
+/* START APPLICATION */
 
 async function startApp(){
 const {data,error}=await db.auth.getSession();
-if(error){console.error("Session error:",error.message);return;}
-if(data.session?.user)await loadDashboard(data.session.user);
-else showAuth();
+
+if(error){
+console.error("Session error:",error.message);
+return;
 }
+
+if(data.session?.user){
+await loadDashboard(data.session.user);
+}else{
+showAuth();
+}
+}
+
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 currentUser=null;
@@ -603,6 +893,7 @@ showAuth();
 showLoginPanel();
 }
 });
+
 startApp();
 </script>
 </body>
