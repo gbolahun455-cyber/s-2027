@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,7 +81,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .empty{background:white;border:1px dashed #cbb8e8;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .status-card{background:white;border:1px solid var(--border);padding:16px;border-radius:13px;font-size:13px;line-height:1.9}
 
-/* DATA SECTION */
 .data-panel{background:white;border:1px solid var(--border);padding:18px;border-radius:15px;margin-bottom:18px}
 .data-panel h3{font-size:17px;margin-bottom:8px}
 .data-panel .intro{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}
@@ -89,20 +89,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .plan-summary .total{font-size:21px;font-weight:bold;color:var(--purple)}
 .notice{font-size:12px;color:#855b15;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.6;margin-top:12px}
 
-/* NETWORK SLIDER */
 .network-heading{font-size:13px;font-weight:bold;margin-bottom:11px}
-.network-slider{
-display:flex;gap:12px;overflow-x:auto;padding:4px 2px 13px;
-scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-scrollbar-width:none;margin-bottom:15px
-}
+.network-slider{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 13px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:15px}
 .network-slider::-webkit-scrollbar{display:none}
-.network-card{
-flex:0 0 112px;min-height:105px;border:2px solid var(--border);
-border-radius:15px;background:white;display:flex;flex-direction:column;
-align-items:center;justify-content:center;gap:7px;
-scroll-snap-align:start;transition:.2s;position:relative
-}
+.network-card{flex:0 0 112px;min-height:105px;border:2px solid var(--border);border-radius:15px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;scroll-snap-align:start;transition:.2s;position:relative}
 .network-card:active{transform:scale(.97)}
 .network-card.selected{border-color:var(--purple);background:#f5efff;box-shadow:0 5px 16px #6827d91c}
 .network-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:white;font-size:17px;font-weight:900}
@@ -194,6 +184,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <section id="adminPanel" class="hidden">
 <div class="section-title"><h3>Administrator centre</h3><span>Restricted access</span></div>
+
 <div class="panel admin-panel">
 <span class="admin-label">ADMINISTRATOR</span>
 <h3>SMEAPI provider connection</h3>
@@ -203,6 +194,28 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <button class="action secondary" id="syncBtn">Sync data catalogue</button>
 </div>
 <div id="providerResult" class="result hidden" role="status"></div>
+</div>
+
+<!-- SAFE DRY-RUN VALIDATOR -->
+<div class="panel admin-panel">
+<span class="admin-label">SAFE TEST — NO PAYMENT</span>
+<h3>Data purchase dry-run validator</h3>
+<p>Select a published data plan and enter a recipient number to validate the purchase details. This test does not contact SMEAPI, charge a wallet or create a transaction.</p>
+
+<div class="field" style="margin-top:14px">
+<label for="dryRunPlan">Select data plan</label>
+<select id="dryRunPlan">
+<option value="">Loading data plans...</option>
+</select>
+</div>
+
+<div class="field">
+<label for="dryRunPhone">Recipient phone number</label>
+<input id="dryRunPhone" type="tel" inputmode="numeric" placeholder="08012345678" maxlength="14">
+</div>
+
+<button class="action" id="dryRunBtn" type="button">Run safe validation</button>
+<div id="dryRunResult" class="result hidden" role="status"></div>
 </div>
 
 <div class="panel">
@@ -535,6 +548,7 @@ service.price_amount!==null
 $("dataPlanCount").textContent=dataPlans.length+" plans available";
 
 updateNetworkCounts();
+if(isAdmin)populateDryRunPlans();
 selectNetwork(selectedNetwork);
 
 const otherServices=allServices.filter(service=>service.service_type!=="data");
@@ -562,6 +576,80 @@ box.appendChild(card);
 });
 }
 }
+
+/* SAFE DRY-RUN VALIDATOR */
+
+function populateDryRunPlans(){
+const select=$("dryRunPlan");
+if(!select)return;
+
+select.innerHTML="";
+
+const first=document.createElement("option");
+first.value="";
+first.textContent="Choose a data plan";
+select.appendChild(first);
+
+dataPlans.forEach(plan=>{
+const option=document.createElement("option");
+option.value=plan.id;
+option.textContent=plan.name+" — "+formatNaira(plan.price_amount);
+select.appendChild(option);
+});
+}
+
+async function runDataDryRun(){
+if(!isAdmin||!currentUser){
+alert("Administrator access required.");
+return;
+}
+
+const planId=$("dryRunPlan").value;
+const phone=$("dryRunPhone").value.trim();
+const button=$("dryRunBtn");
+const result=$("dryRunResult");
+
+if(!planId){
+alert("Select a data plan first.");
+return;
+}
+
+if(!phone){
+alert("Enter a recipient phone number.");
+return;
+}
+
+button.disabled=true;
+button.textContent="Validating...";
+result.classList.remove("hidden");
+result.textContent="Running safe validation. No payment or provider request will be made.";
+
+try{
+const {data,error}=await db.functions.invoke(
+"smeapi-data-dry-run",
+{
+body:{
+catalogue_id:planId,
+customer_identifier:phone
+}
+}
+);
+
+if(error)throw error;
+if(!data)throw new Error("No response received.");
+
+result.textContent=JSON.stringify(data,null,2);
+
+}catch(err){
+console.error("Dry-run error:",err);
+result.textContent="Validation request failed: "+(err.message||"Unknown error");
+}finally{
+button.disabled=false;
+button.textContent="Run safe validation";
+}
+}
+
+$("dryRunBtn").addEventListener("click",runDataDryRun);
 
 /* PLAN SELECTION */
 
@@ -609,8 +697,6 @@ $("summaryPhone").textContent=phone;
 $("summaryPrice").textContent=formatNaira(selectedDataPlan.price_amount);
 
 $("dataOrderSummary").classList.remove("hidden");
-
-/* Payment remains disabled until full testing is complete. */
 $("dataContinueBtn").disabled=true;
 }
 
