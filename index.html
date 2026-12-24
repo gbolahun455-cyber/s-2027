@@ -1,128 +1,341 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#6827D9">
+<meta name="theme-color" content="#351078">
 <title>S 2027 | SODIQ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
---purple:#6827D9;--dark:#351078;--light:#F2EDFA;
---white:#fff;--text:#282332;--muted:#77717f;
---border:#e9e3f0;--green:#159b65;--red:#d83d50
+--purple:#6827D9;
+--dark:#351078;
+--light:#F5F1FC;
+--bg:#F8F7FA;
+--white:#fff;
+--text:#292333;
+--muted:#817B8B;
+--border:#EAE5F0;
+--green:#159B65;
+--red:#D83D50;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#faf9fc;color:var(--text)}
-button,input,select{font:inherit}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
+button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
-.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#faf8ff,#eee6fc)}
-.auth-card{width:100%;max-width:430px;background:white;padding:30px 24px;border-radius:22px;box-shadow:0 15px 55px #35107815}
+button:focus,input:focus,select:focus{outline:2px solid #a78bfa;outline-offset:2px}
+
+.auth-screen{
+min-height:100vh;display:flex;align-items:center;
+justify-content:center;padding:20px;
+background:linear-gradient(140deg,#faf8ff,#eee6fc)
+}
+.auth-card{
+width:100%;max-width:430px;background:white;
+padding:30px 24px;border-radius:22px;
+box-shadow:0 15px 55px #35107815
+}
 .brand{text-align:center;margin-bottom:25px}
-.logo{width:65px;height:65px;margin:auto auto 12px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#8b50ed,#4b13aa);color:white;font-size:28px;font-weight:900}
-.brand h1{color:var(--purple);font-size:27px}
-.brand p{color:var(--muted);font-size:11px;margin-top:7px}
+.logo{
+width:65px;height:65px;margin:auto auto 12px;
+border-radius:20px;display:grid;place-items:center;
+background:linear-gradient(135deg,#8b50ed,#4b13aa);
+color:white;font-size:28px;font-weight:900
+}
+.brand h1{color:var(--purple);font-size:28px}
+.brand p{color:var(--muted);font-size:11px;margin-top:7px;letter-spacing:1px}
 .auth-card h2{font-size:23px;margin-bottom:7px}
 .subheading{color:var(--muted);font-size:13px;margin-bottom:20px}
+
 .field{margin-bottom:15px}
 .field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
-.field input,.field select{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;outline:none;background:white}
-.field input:focus,.field select:focus{border-color:var(--purple)}
-.primary{width:100%;padding:14px;border:0;border-radius:11px;background:linear-gradient(110deg,#6827d9,#854be8);color:white;font-weight:bold}
+.field input,.field select,.field textarea{
+width:100%;padding:13px;border:1px solid var(--border);
+border-radius:10px;background:white
+}
+.field textarea{min-height:90px;resize:vertical}
+
+.primary{
+width:100%;padding:14px;border:0;border-radius:11px;
+background:linear-gradient(110deg,#6827d9,#854be8);
+color:white;font-weight:bold
+}
+.secondary{
+padding:11px 14px;border:0;border-radius:9px;
+background:#eee5ff;color:var(--purple);font-weight:bold
+}
+.danger{
+padding:11px 14px;border:0;border-radius:9px;
+background:#fff0f1;color:var(--red);font-weight:bold
+}
 .switch{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
 .switch button{border:0;background:none;color:var(--purple);font-weight:bold}
-.message{padding:12px;border-radius:10px;font-size:13px;margin:12px 0;display:none;line-height:1.5}
+.message{
+padding:12px;border-radius:10px;font-size:13px;
+margin:12px 0;display:none;line-height:1.5;overflow-wrap:anywhere
+}
 .message.error{display:block;background:#fff0f1;color:var(--red)}
 .message.success{display:block;background:#eafaf2;color:#087a49}
-.topbar{background:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
-.top-brand{color:var(--purple);font-size:21px;font-weight:900}
-.top-brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:4px}
-.logout{border:1px solid #e6dafa;background:var(--light);color:var(--purple);padding:10px 14px;border-radius:10px;font-weight:bold}
-.container{max-width:1100px;margin:auto;padding:24px 18px 60px}
-.welcome{margin-bottom:22px}
-.welcome h2{font-size:24px}
+
+.app{min-height:100vh}
+.sidebar{
+position:fixed;left:0;top:0;bottom:0;width:245px;
+background:#fff;border-right:1px solid var(--border);
+padding:22px 15px;z-index:30;overflow-y:auto
+}
+.side-brand{
+display:flex;align-items:center;gap:10px;
+padding:5px 8px 25px
+}
+.side-logo{
+width:43px;height:43px;border-radius:13px;
+background:linear-gradient(135deg,#854be8,#351078);
+display:grid;place-items:center;color:white;font-weight:900;font-size:22px
+}
+.side-brand h2{font-size:19px;color:var(--purple)}
+.side-brand small{font-size:9px;color:var(--muted);display:block;margin-top:4px}
+
+.nav-label{
+font-size:10px;font-weight:bold;color:#aaa1b3;
+letter-spacing:1.2px;padding:12px 10px 8px
+}
+.nav-btn{
+width:100%;display:flex;align-items:center;gap:12px;
+padding:12px;border:0;background:transparent;
+border-radius:10px;color:#625b6c;text-align:left;
+font-size:13px;margin:3px 0
+}
+.nav-btn .nav-icon{width:23px;font-size:17px;text-align:center}
+.nav-btn.active,.nav-btn:hover{
+background:#f1eaff;color:var(--purple);font-weight:bold
+}
+.side-bottom{margin-top:25px;border-top:1px solid var(--border);padding-top:15px}
+
+.main-area{margin-left:245px;min-height:100vh}
+.topbar{
+height:72px;background:white;border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 30px;position:sticky;top:0;z-index:20
+}
+.top-left{display:flex;align-items:center;gap:13px}
+.topbar h3{font-size:17px}
+.topbar small{color:var(--muted);font-size:11px}
+.top-right{display:flex;align-items:center;gap:12px}
+.avatar{
+width:38px;height:38px;border-radius:50%;
+background:#eee5ff;color:var(--purple);
+display:grid;place-items:center;font-weight:bold
+}
+.menu-toggle{
+display:none;border:0;background:#f2edfa;
+padding:9px;border-radius:9px;color:var(--purple)
+}
+.logout{
+border:1px solid var(--border);background:white;
+padding:9px 12px;border-radius:9px;font-size:12px
+}
+.content{max-width:1200px;margin:auto;padding:27px 28px 60px}
+
+.page{display:none}
+.page.active{display:block}
+.welcome{margin-bottom:23px}
+.welcome h2{font-size:25px}
 .welcome p{color:var(--muted);font-size:13px;margin-top:7px}
-.hero{background:linear-gradient(120deg,#4d16a6,#8549e8);color:white;padding:25px;border-radius:18px;margin-bottom:24px}
-.hero h2{font-size:22px;margin-bottom:10px}
-.hero p{font-size:13px;line-height:1.7}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 14px}
+
+.hero{
+background:linear-gradient(115deg,#351078,#854be8);
+color:white;padding:27px;border-radius:17px;margin-bottom:23px;
+position:relative;overflow:hidden
+}
+.hero h2{font-size:23px;margin-bottom:9px}
+.hero p{font-size:13px;line-height:1.7;color:#eee4ff}
+.hero .hero-tag{
+display:inline-block;margin-top:14px;padding:8px 11px;
+background:#ffffff20;border-radius:8px;font-size:10px
+}
+
+.stats{
+display:grid;grid-template-columns:repeat(4,1fr);gap:13px;
+margin-bottom:25px
+}
+.stat{
+background:white;border:1px solid var(--border);
+border-radius:13px;padding:17px
+}
+.stat .stat-icon{font-size:22px;margin-bottom:12px}
+.stat p{font-size:11px;color:var(--muted)}
+.stat h3{font-size:21px;margin-top:6px;color:var(--purple)}
+
+.section-title{
+display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin:26px 0 14px
+}
 .section-title h3{font-size:17px}
-.section-title span{font-size:12px;color:var(--muted)}
-.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.quick-card{background:white;padding:17px 8px;border:1px solid var(--border);border-radius:14px;text-align:center;min-height:105px}
-.quick-card .emoji{font-size:26px;margin-bottom:9px}
+.section-title span{font-size:11px;color:var(--muted)}
+
+.quick-grid{
+display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+}
+.quick-card{
+background:white;border:1px solid var(--border);
+padding:18px 8px;border-radius:13px;text-align:center;
+transition:.2s
+}
+.quick-card:hover{border-color:var(--purple);transform:translateY(-2px)}
+.quick-card .emoji{font-size:25px;margin-bottom:10px}
 .quick-card strong{font-size:12px}
-.service-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.service-card,.panel{background:white;border:1px solid var(--border);padding:16px;border-radius:13px}
-.service-card h4{font-size:14px;margin-bottom:7px}
-.service-card p{font-size:12px;color:var(--muted);line-height:1.5}
-.price{font-weight:bold;color:var(--purple)!important;margin-top:9px}
-.panel{margin-bottom:17px}
+
+.panel{
+background:white;border:1px solid var(--border);
+border-radius:14px;padding:19px;margin-bottom:17px
+}
 .panel h3{font-size:16px;margin-bottom:10px}
-.panel p{font-size:13px;color:var(--muted);line-height:1.6}
-.admin-panel{border:1px solid #d9c8f6;background:#fff}
-.admin-label{display:inline-block;background:#eee5ff;color:#5720b4;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:12px}
+.panel p{font-size:12px;color:var(--muted);line-height:1.7}
+.panel-head{
+display:flex;align-items:center;justify-content:space-between;
+gap:10px;margin-bottom:14px
+}
+
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:15px}
 .action-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
-.action{padding:11px 13px;border:0;border-radius:9px;background:var(--purple);color:white;font-size:12px;font-weight:bold}
+.action{
+padding:11px 14px;border:0;border-radius:9px;
+background:var(--purple);color:white;font-size:12px;font-weight:bold
+}
 .action.secondary{background:#eee5ff;color:var(--purple)}
 .action.danger{background:#fff0f1;color:var(--red)}
-.result{font-size:12px;padding:11px;border-radius:9px;background:#f6f2fc;margin-top:12px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
-.staging-item{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
-.staging-item h4{font-size:14px;margin-bottom:7px}
-.staging-item p{font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-line}
-.staging-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff3dc;color:#95600a;font-size:10px;font-weight:bold;margin-top:7px}
-.empty{background:white;border:1px dashed #cbb8e8;border-radius:13px;padding:23px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
-.status-card{background:white;border:1px solid var(--border);padding:16px;border-radius:13px;font-size:13px;line-height:1.9}
-.data-panel{background:white;border:1px solid var(--border);padding:18px;border-radius:15px;margin-bottom:18px}
-.data-panel h3{font-size:17px;margin-bottom:8px}
-.data-panel .intro{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:17px}
-.plan-summary{background:#f7f2ff;border:1px solid #e5d8fa;padding:15px;border-radius:12px;margin:14px 0;line-height:1.8}
-.plan-summary strong{color:var(--purple)}
-.plan-summary .total{font-size:21px;font-weight:bold;color:var(--purple)}
-.notice{font-size:12px;color:#855b15;background:#fff8e8;padding:12px;border-radius:10px;line-height:1.6;margin-top:12px}
-.network-heading{font-size:13px;font-weight:bold;margin-bottom:11px}
-.network-slider{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 13px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:15px}
-.network-slider::-webkit-scrollbar{display:none}
-.network-card{flex:0 0 112px;min-height:105px;border:2px solid var(--border);border-radius:15px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;scroll-snap-align:start;transition:.2s;position:relative}
-.network-card:active{transform:scale(.97)}
-.network-card.selected{border-color:var(--purple);background:#f5efff;box-shadow:0 5px 16px #6827d91c}
-.network-logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:white;font-size:17px;font-weight:900}
-.network-card strong{font-size:12px}
-.network-card small{font-size:10px;color:var(--muted)}
-.network-card.selected:after{content:"✓";position:absolute;right:7px;top:6px;background:var(--purple);color:white;border-radius:50%;width:18px;height:18px;font-size:11px;display:grid;place-items:center}
+
+.empty{
+background:white;border:1px dashed #cbb8e8;
+border-radius:13px;padding:25px;text-align:center;
+color:var(--muted);font-size:13px;line-height:1.7
+}
+.result{
+font-size:12px;padding:12px;border-radius:9px;
+background:#f6f2fc;margin-top:12px;
+white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6
+}
+.status-badge{
+display:inline-block;padding:5px 9px;border-radius:20px;
+background:#eee5ff;color:#5720b4;font-size:10px;font-weight:bold
+}
+.status-success{background:#e8f8ef;color:#087a49}
+.status-failed{background:#fff0f1;color:#c12e42}
+.status-pending{background:#fff5df;color:#98620b}
+
+.balance-card{
+background:linear-gradient(120deg,#4b159e,#854be8);
+color:white;padding:24px;border-radius:16px;margin-bottom:20px
+}
+.balance-card p{font-size:12px;color:#eadfff}
+.balance-card h2{font-size:32px;margin:12px 0}
+.balance-card small{font-size:11px;color:#eadfff}
+.balance-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.balance-actions button{
+padding:11px 15px;border:1px solid #ffffff50;
+border-radius:9px;background:#ffffff20;color:white;font-weight:bold
+}
+
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{
+padding:13px 12px;text-align:left;
+border-bottom:1px solid var(--border);font-size:12px
+}
+th{color:var(--muted);font-size:10px;text-transform:uppercase}
+td strong{font-size:12px}
+.muted{color:var(--muted)}
+
+.network-slider{
+display:flex;gap:10px;overflow-x:auto;
+padding:5px 2px 13px;margin-bottom:12px
+}
+.network-card{
+flex:0 0 105px;border:2px solid var(--border);
+border-radius:13px;background:white;padding:13px 5px;
+display:flex;flex-direction:column;align-items:center;gap:7px
+}
+.network-card.selected{border-color:var(--purple);background:#f5efff}
+.network-logo{
+width:37px;height:37px;border-radius:11px;
+display:grid;place-items:center;color:white;font-weight:bold
+}
 .mtn-logo{background:#ffca05;color:#222}
 .glo-logo{background:#00a85a}
 .airtel-logo{background:#e32636}
 .nine-logo{background:#6b7280}
-.network-status{font-size:12px;color:var(--muted);margin:-3px 0 14px}
-.api-panel{background:white;border:1px solid var(--border);border-radius:15px;padding:18px;margin:22px 0}
-.api-panel h3{font-size:17px;margin-bottom:9px}
-.api-panel p{font-size:12px;color:var(--muted);line-height:1.6}
-.api-form{margin-top:15px}
-.api-website{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
-.api-website h4{font-size:14px;margin-bottom:6px}
-.api-website p{overflow-wrap:anywhere;margin-top:5px}
-.api-key-box{background:#f5efff;border:1px solid #d9c8f6;border-radius:10px;padding:14px;margin-top:12px}
+.network-card strong{font-size:12px}
+.network-card small{font-size:10px;color:var(--muted)}
+
+.plan-summary{
+background:#f7f2ff;border:1px solid #e5d8fa;
+padding:15px;border-radius:12px;margin:14px 0;line-height:1.9
+}
+.plan-summary strong{color:var(--purple)}
+.plan-summary .total{font-size:21px;font-weight:bold;color:var(--purple)}
+.notice{
+font-size:12px;color:#855b15;background:#fff8e8;
+padding:12px;border-radius:10px;line-height:1.6;margin-top:12px
+}
+
+.api-website{
+border:1px solid var(--border);border-radius:12px;
+padding:15px;margin-top:12px
+}
+.api-website h4{font-size:14px;margin-bottom:7px}
+.api-website p{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.api-key-box{
+background:#f5efff;border:1px solid #d9c8f6;
+border-radius:10px;padding:14px;margin-top:12px
+}
 .api-key-box code{display:block;overflow-wrap:anywhere;font-size:12px;margin:10px 0}
-.api-docs{background:#f7f5fa;padding:13px;border-radius:10px;margin-top:12px}
-.api-docs code{overflow-wrap:anywhere}
-.api-endpoint{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.6}
+.api-docs{background:#f7f5fa;padding:14px;border-radius:10px;margin-top:14px}
+.api-endpoint{padding:10px 0;border-bottom:1px solid var(--border);font-size:12px;line-height:1.6}
 .api-endpoint:last-child{border:0}
+
+.admin-label{
+display:inline-block;background:#eee5ff;color:#5720b4;
+padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold;
+margin-bottom:12px
+}
+.staging-item{
+border:1px solid var(--border);border-radius:12px;
+padding:14px;margin-top:12px
+}
+.staging-item h4{font-size:14px;margin-bottom:7px}
+.staging-item p{font-size:12px;color:var(--muted);line-height:1.7;white-space:pre-line}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+
+@media(max-width:900px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main-area{margin-left:0}
+.menu-toggle{display:block}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:600px){
+.content{padding:20px 14px 45px}
+.topbar{padding:0 14px;height:64px}
+.topbar h3{font-size:14px}
+.logout{padding:8px;font-size:11px}
+.stats{gap:9px}
+.stat{padding:13px}
+.stat h3{font-size:18px}
 .quick-grid{grid-template-columns:repeat(2,1fr)}
-.service-list{grid-template-columns:1fr}
-.container{padding-top:20px}
-.network-card{flex-basis:105px}
+.grid-two{grid-template-columns:1fr}
+.welcome h2{font-size:22px}
+.hero{padding:20px}
+.balance-card h2{font-size:28px}
 }
 </style>
 </head>
+
 <body>
 
+<!-- AUTHENTICATION -->
 <section id="authScreen" class="auth-screen">
 <div class="auth-card">
 <div class="brand">
@@ -130,24 +343,44 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <h1>S 2027</h1>
 <p>CONNECT • PAY • TRANSACT • MORE</p>
 </div>
+
 <div id="registerPanel">
 <h2>Create account</h2>
 <p class="subheading">Join the S 2027 service platform.</p>
 <form id="registerForm">
-<div class="field"><label for="regName">Full name</label><input id="regName" autocomplete="name" required placeholder="Your full name"></div>
-<div class="field"><label for="regPhone">Phone number</label><input id="regPhone" type="tel" autocomplete="tel" required placeholder="08012345678"></div>
-<div class="field"><label for="regEmail">Email address</label><input id="regEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-<div class="field"><label for="regPassword">Password</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimum 8 characters"></div>
+<div class="field">
+<label>Full name</label>
+<input id="regName" required maxlength="100" placeholder="Your full name">
+</div>
+<div class="field">
+<label>Phone number</label>
+<input id="regPhone" type="tel" required placeholder="08012345678">
+</div>
+<div class="field">
+<label>Email address</label>
+<input id="regEmail" type="email" required placeholder="you@example.com">
+</div>
+<div class="field">
+<label>Password</label>
+<input id="regPassword" type="password" minlength="8" required placeholder="Minimum 8 characters">
+</div>
 <button class="primary" id="registerBtn">Create account</button>
 </form>
 <div class="switch">Already registered? <button id="showLogin" type="button">Sign in</button></div>
 </div>
+
 <div id="loginPanel" class="hidden">
 <h2>Welcome back</h2>
 <p class="subheading">Sign in to continue to S 2027.</p>
 <form id="loginForm">
-<div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required></div>
-<div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+<div class="field">
+<label>Email address</label>
+<input id="loginEmail" type="email" required>
+</div>
+<div class="field">
+<label>Password</label>
+<input id="loginPassword" type="password" required>
+</div>
 <button class="primary" id="loginBtn">Sign in</button>
 </form>
 <div class="switch">New to S 2027? <button id="showRegister" type="button">Create account</button></div>
@@ -156,12 +389,58 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 </section>
 
-<section id="dashboard" class="hidden">
+<!-- APPLICATION -->
+<section id="app" class="app hidden">
+
+<aside class="sidebar" id="sidebar">
+<div class="side-brand">
+<div class="side-logo">S</div>
+<div><h2>S 2027</h2><small>POWERED BY SLITEHUB</small></div>
+</div>
+
+<div class="nav-label">MAIN MENU</div>
+<button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Dashboard</button>
+<button class="nav-btn" data-page="wallet"><span class="nav-icon">▣</span>My Wallet</button>
+<button class="nav-btn" data-page="airtime"><span class="nav-icon">📱</span>Airtime</button>
+<button class="nav-btn" data-page="data"><span class="nav-icon">📶</span>Buy Data</button>
+<button class="nav-btn" data-page="services"><span class="nav-icon">⚡</span>Other Services</button>
+<button class="nav-btn" data-page="history"><span class="nav-icon">▤</span>Transactions</button>
+
+<div class="nav-label">MY ACCOUNT</div>
+<button class="nav-btn" data-page="developer"><span class="nav-icon">⌘</span>Developer Centre</button>
+<button class="nav-btn" data-page="referrals"><span class="nav-icon">♧</span>Referrals</button>
+<button class="nav-btn" data-page="support"><span class="nav-icon">☏</span>Support</button>
+<button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+
+<div id="adminNavigation" class="hidden">
+<div class="nav-label">ADMINISTRATION</div>
+<button class="nav-btn" data-page="admin"><span class="nav-icon">♛</span>Admin Centre</button>
+</div>
+
+<div class="side-bottom">
+<button class="nav-btn" id="sideLogout"><span class="nav-icon">↪</span>Sign out</button>
+</div>
+</aside>
+
+<div class="main-area">
 <header class="topbar">
-<div class="top-brand">S 2027<small>POWERED BY SLITEHUB</small></div>
+<div class="top-left">
+<button class="menu-toggle" id="menuToggle">☰</button>
+<div>
+<h3 id="pageTitle">Dashboard</h3>
+<small>SODIQ ELITE SOLUTIONS TECHNOLOGY</small>
+</div>
+</div>
+<div class="top-right">
+<div class="avatar" id="avatar">S</div>
 <button class="logout" id="logoutBtn">Sign out</button>
+</div>
 </header>
-<main class="container">
+
+<main class="content">
+
+<!-- DASHBOARD -->
+<section class="page active" id="page-home">
 <div class="welcome">
 <h2>Hello, <span id="userName">User</span> 👋</h2>
 <p>Welcome to your S 2027 dashboard.</p>
@@ -169,166 +448,362 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <div class="hero">
 <h2>A new style of service.</h2>
-<p>One platform for digital services and everyday transactions.</p>
-<p style="margin-top:12px;font-weight:bold">CONNECT • PAY • TRANSACT • MORE</p>
+<p>One platform for digital services, everyday transactions and website integrations.</p>
+<div class="hero-tag">CONNECT • PAY • TRANSACT • MORE</div>
 </div>
 
-<!-- DEVELOPER API -->
-<section class="api-panel" id="developerApiPanel">
-<span class="admin-label">DEVELOPER SERVICES</span>
-<h3>Connect your website to S 2027</h3>
-<p>Register your VTU website and integrate S 2027 services using your own API credentials.</p>
-<form id="apiRegisterForm" class="api-form">
+<div class="stats">
+<div class="stat">
+<div class="stat-icon">💳</div>
+<p>Wallet balance</p>
+<h3 id="homeBalance">₦0.00</h3>
+</div>
+<div class="stat">
+<div class="stat-icon">📋</div>
+<p>Transactions</p>
+<h3 id="homeTransactions">0</h3>
+</div>
+<div class="stat">
+<div class="stat-icon">🌐</div>
+<p>Connected websites</p>
+<h3 id="homeWebsites">0</h3>
+</div>
+<div class="stat">
+<div class="stat-icon">⚡</div>
+<p>Account status</p>
+<h3 id="homeStatus">Active</h3>
+</div>
+</div>
+
+<div class="section-title"><h3>Quick services</h3><span>S 2027</span></div>
+<div class="quick-grid">
+<button class="quick-card" data-go="airtime"><div class="emoji">📱</div><strong>Airtime</strong></button>
+<button class="quick-card" data-go="data"><div class="emoji">📶</div><strong>Data</strong></button>
+<button class="quick-card" data-go="services"><div class="emoji">⚡</div><strong>Electricity</strong></button>
+<button class="quick-card" data-go="services"><div class="emoji">📺</div><strong>Cable TV</strong></button>
+<button class="quick-card" data-go="services"><div class="emoji">🎓</div><strong>Exam PINs</strong></button>
+<button class="quick-card" data-go="wallet"><div class="emoji">💰</div><strong>Fund wallet</strong></button>
+<button class="quick-card" data-go="history"><div class="emoji">🧾</div><strong>History</strong></button>
+<button class="quick-card" data-go="support"><div class="emoji">🎧</div><strong>Support</strong></button>
+</div>
+
+<div class="section-title"><h3>Recent transactions</h3><button class="secondary" data-go="history">View all</button></div>
+<div id="recentTransactions" class="empty">Loading transactions...</div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="page-wallet">
+<div class="welcome">
+<h2>My Wallet</h2>
+<p>Manage your S 2027 wallet and funding records.</p>
+</div>
+
+<div class="balance-card">
+<p>AVAILABLE WALLET BALANCE</p>
+<h2 id="walletBalance">₦0.00</h2>
+<small id="walletStatus">Wallet status: Checking...</small>
+<div class="balance-actions">
+<button id="showDeposit">＋ Fund wallet</button>
+<button id="refreshWallet">↻ Refresh balance</button>
+</div>
+</div>
+
+<div class="panel hidden" id="depositPanel">
+<h3>Fund your wallet</h3>
+<p>Payments are processed securely through Paystack. Your wallet is credited only after server-side payment verification.</p>
+<form id="depositForm" style="margin-top:15px">
 <div class="field">
-<label for="apiWebsiteName">Website name</label>
-<input id="apiWebsiteName" required maxlength="80" placeholder="Example: My VTU Website">
+<label>Amount (NGN)</label>
+<input id="depositAmount" type="number" min="100" max="1000000" step="1" required placeholder="Minimum ₦100">
+</div>
+<button class="primary" id="depositBtn">Continue to Paystack</button>
+</form>
+<div id="depositMessage" class="message"></div>
+</div>
+
+<div class="grid-two">
+<div class="panel">
+<h3>Wallet information</h3>
+<p id="walletCurrency">Currency: NGN</p>
+<p id="walletAccountStatus">Status: Loading...</p>
+<p>Wallet balance is updated through verified server-side transactions.</p>
+</div>
+<div class="panel">
+<h3>Withdrawals</h3>
+<p>Withdrawal requests are not yet enabled. This section will be activated after secure payout processing and administrator approval are implemented.</p>
+<span class="status-badge">Not enabled</span>
+</div>
+</div>
+
+<div class="section-title"><h3>Funding history</h3><button class="secondary" id="refreshDeposits">Refresh</button></div>
+<div id="depositHistory" class="empty">Loading funding records...</div>
+
+<div class="section-title"><h3>Wallet activity</h3></div>
+<div id="walletLedger" class="empty">Loading wallet activity...</div>
+</section>
+
+<!-- AIRTIME -->
+<section class="page" id="page-airtime">
+<div class="welcome">
+<h2>Buy Airtime</h2>
+<p>Choose your network and enter the recipient number.</p>
+</div>
+<div class="panel">
+<div class="field">
+<label>Network</label>
+<select id="airtimeNetwork">
+<option value="">Choose network</option>
+<option value="MTN">MTN</option>
+<option value="GLO">Glo</option>
+<option value="AIRTEL">Airtel</option>
+<option value="9MOBILE">9mobile</option>
+</select>
 </div>
 <div class="field">
-<label for="apiWebsiteUrl">Website URL</label>
+<label>Phone number</label>
+<input id="airtimePhone" type="tel" maxlength="14" placeholder="08012345678">
+</div>
+<div class="field">
+<label>Amount (₦)</label>
+<input id="airtimeAmount" type="number" min="50" max="100000" placeholder="Enter amount">
+</div>
+<div class="notice">Airtime purchases are not enabled on this screen yet. Wallet debit and provider fulfilment must be connected and tested before purchases can be submitted.</div>
+<button class="primary" disabled>Purchase airtime — Coming soon</button>
+</div>
+</section>
+
+<!-- DATA -->
+<section class="page" id="page-data">
+<div class="welcome">
+<h2>Buy Data</h2>
+<p>Choose a network and browse approved data plans.</p>
+</div>
+<div class="panel">
+<div class="network-slider" id="networkSlider">
+<button class="network-card selected" data-network="MTN"><span class="network-logo mtn-logo">M</span><strong>MTN</strong><small id="mtnCount">0 plans</small></button>
+<button class="network-card" data-network="GLO"><span class="network-logo glo-logo">G</span><strong>Glo</strong><small id="gloCount">0 plans</small></button>
+<button class="network-card" data-network="AIRTEL"><span class="network-logo airtel-logo">A</span><strong>Airtel</strong><small id="airtelCount">0 plans</small></button>
+<button class="network-card" data-network="9MOBILE"><span class="network-logo nine-logo">9</span><strong>9mobile</strong><small id="nineCount">0 plans</small></button>
+</div>
+<p id="networkStatus" class="muted" style="font-size:12px;margin-bottom:14px">Showing MTN plans.</p>
+<div class="field">
+<label>Available data plans</label>
+<select id="dataPlanSelect"><option value="">Loading plans...</option></select>
+</div>
+<div id="dataPlanSummary" class="plan-summary hidden">
+<p>Plan: <strong id="selectedPlanName"></strong></p>
+<p>Network: <strong id="selectedNetworkName"></strong></p>
+<p class="total" id="selectedPlanPrice"></p>
+</div>
+<div class="field">
+<label>Recipient phone number</label>
+<input id="dataPhone" type="tel" maxlength="14" placeholder="08012345678">
+</div>
+<div class="notice">Plan selection is available. Actual purchases remain disabled until the wallet debit, idempotency and provider fulfilment flow is fully connected and tested.</div>
+<button class="primary" disabled>Purchase data — Coming soon</button>
+</div>
+</section>
+
+<!-- OTHER SERVICES -->
+<section class="page" id="page-services">
+<div class="welcome">
+<h2>Other Services</h2>
+<p>Explore the services published on S 2027.</p>
+</div>
+<div id="serviceList" class="grid-two">
+<div class="empty">Loading services...</div>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="page-history">
+<div class="welcome">
+<h2>Transaction history</h2>
+<p>Review your previous service transactions.</p>
+</div>
+<div class="panel">
+<div class="panel-head">
+<h3>All transactions</h3>
+<button class="secondary" id="refreshTransactions">Refresh</button>
+</div>
+<div id="transactionHistory" class="empty">Loading...</div>
+</div>
+</section>
+
+<!-- DEVELOPER -->
+<section class="page" id="page-developer">
+<div class="welcome">
+<h2>Developer Centre</h2>
+<p>Connect your website to S 2027 services.</p>
+</div>
+<div class="panel">
+<span class="admin-label">DEVELOPER SERVICES</span>
+<h3>Register your website</h3>
+<p>Register your website and receive API credentials.</p>
+<form id="apiRegisterForm" style="margin-top:15px">
+<div class="field">
+<label>Website name</label>
+<input id="apiWebsiteName" maxlength="80" required placeholder="My VTU Website">
+</div>
+<div class="field">
+<label>Website URL</label>
 <input id="apiWebsiteUrl" type="url" required placeholder="https://example.com">
 </div>
 <button class="primary" id="apiRegisterBtn">Register website</button>
 </form>
-<div id="apiMessage" class="message" role="status"></div>
+<div id="apiMessage" class="message"></div>
+
 <div id="newApiKey" class="api-key-box hidden">
 <strong>Your new API key</strong>
 <p>Copy it now. It will not be displayed again.</p>
 <code id="newApiKeyValue"></code>
-<button class="action" id="copyApiKeyBtn" type="button">Copy API key</button>
+<button class="action" id="copyApiKeyBtn">Copy API key</button>
 </div>
-<div class="section-title">
+</div>
+
+<div class="panel">
+<div class="panel-head">
 <h3>My connected websites</h3>
-<button class="action secondary" id="refreshApiBtn" type="button">Refresh</button>
+<button class="secondary" id="refreshApiBtn">Refresh</button>
 </div>
-<div id="apiWebsiteList"><div class="empty">Loading your API websites...</div></div>
+<div id="apiWebsiteList" class="empty">Loading websites...</div>
+</div>
+
+<div class="panel">
+<h3>API documentation</h3>
+<p>Use this API from your website's secure backend.</p>
 <div class="api-docs">
-<strong>S 2027 API documentation</strong>
-<p style="margin-top:8px">Base URL</p>
+<p>Base URL</p>
 <code id="apiBaseUrl"></code>
-<p style="margin-top:10px">Authentication</p>
-<code>Authorization: Token YOUR_API_KEY</code>
 <div class="api-endpoint"><strong>GET /docs</strong><br>Read API documentation.</div>
-<div class="api-endpoint"><strong>GET /services</strong><br>Get active services and selling prices.</div>
+<div class="api-endpoint"><strong>GET /services</strong><br>Get published services and prices.</div>
 <div class="api-endpoint"><strong>GET /plans</strong><br>Get available data plans.</div>
-<div class="api-endpoint"><strong>GET /balance</strong><br>Check your website API wallet balance.</div>
-<div class="api-endpoint"><strong>POST /orders</strong><br>Order endpoint — currently disabled pending wallet and fulfilment verification.</div>
-<p style="margin-top:10px">Keep your API key on your website's server. Never put it in public JavaScript or expose it to visitors.</p>
+<div class="api-endpoint"><strong>GET /balance</strong><br>Check API wallet balance.</div>
+<div class="api-endpoint"><strong>POST /orders</strong><br>Order submission, subject to server-side wallet and fulfilment verification.</div>
+</div>
+<div class="notice">Never expose your API key in public website JavaScript, HTML or mobile application code. Keep it on your server.</div>
 </div>
 </section>
 
-<div class="section-title"><h3>Quick services</h3><span>S 2027</span></div>
-<div class="quick-grid">
-<div class="quick-card"><div class="emoji">📱</div><strong>Airtime</strong></div>
-<div class="quick-card"><div class="emoji">📶</div><strong>Data</strong></div>
-<div class="quick-card"><div class="emoji">⚡</div><strong>Electricity</strong></div>
-<div class="quick-card"><div class="emoji">📺</div><strong>Cable TV</strong></div>
-<div class="quick-card"><div class="emoji">🎓</div><strong>Exam PINs</strong></div>
-<div class="quick-card"><div class="emoji">🎁</div><strong>Giveaway</strong></div>
-<div class="quick-card"><div class="emoji">🧾</div><strong>Transactions</strong></div>
-<div class="quick-card"><div class="emoji">🎧</div><strong>Support</strong></div>
-</div>
-
-<section id="adminPanel" class="hidden">
-<div class="section-title"><h3>Administrator centre</h3><span>Restricted access</span></div>
-<div class="panel admin-panel">
-<span class="admin-label">ADMINISTRATOR</span>
-<h3>SMEAPI provider connection</h3>
-<p>Check the provider account connection. This does not make a purchase.</p>
-<div class="action-row">
-<button class="action" id="connectionBtn">Test SMEAPI connection</button>
-<button class="action secondary" id="syncBtn">Sync data catalogue</button>
-</div>
-<div id="providerResult" class="result hidden" role="status"></div>
-</div>
-<div class="panel admin-panel">
-<span class="admin-label">SAFE TEST — NO PAYMENT</span>
-<h3>Data purchase dry-run validator</h3>
-<p>Select a published data plan and enter a recipient number to validate purchase details. This test does not contact SMEAPI, charge a wallet or create a transaction.</p>
-<div class="field" style="margin-top:14px">
-<label for="dryRunPlan">Select data plan</label>
-<select id="dryRunPlan"><option value="">Loading data plans...</option></select>
-</div>
-<div class="field">
-<label for="dryRunPhone">Recipient phone number</label>
-<input id="dryRunPhone" type="tel" inputmode="numeric" placeholder="08012345678" maxlength="14">
-</div>
-<button class="action" id="dryRunBtn" type="button">Run safe validation</button>
-<div id="dryRunResult" class="result hidden" role="status"></div>
+<!-- REFERRALS -->
+<section class="page" id="page-referrals">
+<div class="welcome">
+<h2>Referrals</h2>
+<p>Invite people to discover S 2027.</p>
 </div>
 <div class="panel">
-<h3>Staged provider catalogue</h3>
-<p>Review provider items before publishing. Only eligible data plans with verified vendor prices can be approved.</p>
-<div class="action-row"><button class="action secondary" id="refreshStagingBtn">Refresh staged items</button></div>
-<div id="stagingList" style="margin-top:12px"><div class="empty">Press refresh to load staged provider items.</div></div>
+<h3>Referral programme</h3>
+<p>Referral rewards will appear here when the referral tracking and payout system is activated.</p>
+<span class="status-badge">Coming soon</span>
 </div>
 </section>
 
-<div class="section-title"><h3>Buy data</h3><span id="dataPlanCount">Loading plans...</span></div>
-<section class="data-panel">
-<h3>Select a network</h3>
-<p class="intro">Swipe left or right to choose your preferred network. Only available plans for that network will be displayed.</p>
-<div class="network-heading">Available networks</div>
-<div class="network-slider" id="networkSlider">
-<button type="button" class="network-card selected" data-network="MTN"><span class="network-logo mtn-logo">M</span><strong>MTN</strong><small id="mtnCount">Loading...</small></button>
-<button type="button" class="network-card" data-network="GLO"><span class="network-logo glo-logo">G</span><strong>Glo</strong><small id="gloCount">Loading...</small></button>
-<button type="button" class="network-card" data-network="AIRTEL"><span class="network-logo airtel-logo">A</span><strong>Airtel</strong><small id="airtelCount">Loading...</small></button>
-<button type="button" class="network-card" data-network="9MOBILE"><span class="network-logo nine-logo">9</span><strong>9mobile</strong><small id="nineCount">Coming soon</small></button>
+<!-- SUPPORT -->
+<section class="page" id="page-support">
+<div class="welcome">
+<h2>Customer support</h2>
+<p>Get assistance with your S 2027 account.</p>
 </div>
-<p class="network-status" id="networkStatus">Showing MTN data plans.</p>
-<div class="field">
-<label for="dataPlanSelect">Available data plans</label>
-<select id="dataPlanSelect"><option value="">Loading data plans...</option></select>
+<div class="panel">
+<h3>Support information</h3>
+<p>For account or transaction enquiries, contact the S 2027 administrator through your official support channel.</p>
 </div>
-<div id="dataPlanSummary" class="plan-summary hidden">
-<p>Selected plan: <strong id="selectedPlanName"></strong></p>
-<p>Network: <strong id="selectedNetworkName"></strong></p>
-<p>Service: <strong>Data</strong></p>
-<p class="total" id="selectedPlanPrice"></p>
-</div>
-<div class="field">
-<label for="dataPhone">Recipient phone number</label>
-<input id="dataPhone" type="tel" inputmode="numeric" placeholder="Enter recipient phone number" maxlength="14">
-</div>
-<div id="dataOrderSummary" class="plan-summary hidden">
-<h3>Order summary</h3>
-<p>Plan: <strong id="summaryPlan"></strong></p>
-<p>Network: <strong id="summaryNetwork"></strong></p>
-<p>Recipient: <strong id="summaryPhone"></strong></p>
-<p>Total: <strong id="summaryPrice"></strong></p>
-</div>
-<button class="primary" id="dataContinueBtn" disabled>Continue to payment</button>
-<div class="notice" id="dataNotice">Purchases are not enabled yet. Payment and provider fulfilment must pass testing before customers can pay.</div>
-<div id="dataMessage" class="message" role="status"></div>
 </section>
 
-<div class="section-title"><h3>Other available services</h3><span>Approved catalogue</span></div>
-<div id="serviceList" class="service-list"><div class="empty">Loading available services...</div></div>
-
-<div class="section-title"><h3>Account status</h3></div>
-<div class="status-card">
-<p>● Account signed in</p>
-<p id="accountEmail"></p>
-<p id="accountRole">Checking account permissions...</p>
-<p>Payment and purchase features will appear after their integrations have passed testing.</p>
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+<div class="welcome">
+<h2>Account settings</h2>
+<p>View your account information.</p>
 </div>
+<div class="panel">
+<h3>Personal information</h3>
+<div class="field">
+<label>Full name</label>
+<input id="settingsName" readonly>
+</div>
+<div class="field">
+<label>Email address</label>
+<input id="settingsEmail" readonly>
+</div>
+<div class="field">
+<label>Phone number</label>
+<input id="settingsPhone" readonly>
+</div>
+<div class="field">
+<label>Account role</label>
+<input id="settingsRole" readonly>
+</div>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="page-admin">
+<div class="welcome">
+<h2>Administrator Centre</h2>
+<p>Manage the provider catalogue and platform operations.</p>
+</div>
+
+<div class="panel">
+<span class="admin-label">ADMINISTRATOR</span>
+<h3>SMEAPI provider connection</h3>
+<p>Check your provider connection and synchronize provider catalogue items.</p>
+<div class="action-row">
+<button class="action" id="connectionBtn">Test connection</button>
+<button class="action secondary" id="syncBtn">Sync catalogue</button>
+</div>
+<div id="providerResult" class="result hidden"></div>
+</div>
+
+<div class="panel">
+<h3>Safe data purchase validator</h3>
+<p>This validates plan details without charging a wallet or contacting the provider.</p>
+<div class="field" style="margin-top:14px">
+<label>Data plan</label>
+<select id="dryRunPlan"><option value="">Loading plans...</option></select>
+</div>
+<div class="field">
+<label>Recipient number</label>
+<input id="dryRunPhone" type="tel" maxlength="14" placeholder="08012345678">
+</div>
+<button class="action" id="dryRunBtn">Run validation</button>
+<div id="dryRunResult" class="result hidden"></div>
+</div>
+
+<div class="panel">
+<div class="panel-head">
+<h3>Provider catalogue staging</h3>
+<button class="secondary" id="refreshStagingBtn">Refresh</button>
+</div>
+<div id="stagingList" class="empty">Load staged items.</div>
+</div>
+
+<div class="panel">
+<h3>Platform security</h3>
+<p>Administrator permissions are checked against the Supabase profiles table. Customer accounts cannot access this section.</p>
+</div>
+</section>
+
 </main>
 <footer>
 S 2027 — NEW STYLE OF SERVICE<br>
 Powered by SLITEHUB<br>
 © 2027 Sodiq Elite Solutions Technology
 </footer>
+</div>
 </section>
 
 <script>
 "use strict";
 
+/* CONFIGURATION */
 const SUPABASE_URL="https://dklggiydbhmzhdlpnmey.supabase.co";
 const SUPABASE_KEY="sb_publishable_BSI8rZ744tG_5q6QOD2E0w_qgD1XYEQ";
 const API_BASE=SUPABASE_URL+"/functions/v1/s2027-developer-api";
 
 if(!window.supabase){
-document.body.innerHTML="<p style='padding:30px'>Unable to load the application library. Check your internet connection and refresh.</p>";
-throw new Error("Supabase library did not load.");
+document.body.innerHTML="Application library unavailable. Refresh your internet connection.";
+throw new Error("Supabase library unavailable");
 }
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -336,68 +811,436 @@ const $=id=>document.getElementById(id);
 
 let currentUser=null;
 let isAdmin=false;
-let selectedDataPlan=null;
+let walletData=null;
 let dataPlans=[];
 let selectedNetwork="MTN";
 let latestCreatedApiKey="";
 
 $("apiBaseUrl").textContent=API_BASE;
 
-function showMessage(text,type="error"){
-$("authMessage").textContent=text;
-$("authMessage").className="message "+type;
+/* HELPERS */
+function naira(value){
+return "₦"+Number(value||0).toLocaleString("en-NG",{
+minimumFractionDigits:2,maximumFractionDigits:2
+});
 }
-function clearMessage(){
-$("authMessage").textContent="";
-$("authMessage").className="message";
+function message(id,text,type="error"){
+const el=$(id);
+el.textContent=text;
+el.className="message "+type;
 }
-function setLoading(button,loading,normalText){
-button.disabled=loading;
-button.textContent=loading?"Please wait...":normalText;
+function clearMessage(id){
+$(id).textContent="";
+$(id).className="message";
 }
-function showDashboard(){
-$("authScreen").classList.add("hidden");
-$("dashboard").classList.remove("hidden");
+function safeText(value){
+return String(value??"");
 }
+function make(tag,text,className){
+const el=document.createElement(tag);
+el.textContent=safeText(text);
+if(className)el.className=className;
+return el;
+}
+function setButton(btn,loading,text){
+btn.disabled=loading;
+btn.textContent=loading?"Please wait...":text;
+}
+function statusBadge(status){
+const el=make("span",String(status||"unknown").replaceAll("_"," "));
+el.className="status-badge "+
+(status==="successful"||status==="completed"||status==="active"?"status-success":
+status==="failed"||status==="rejected"?"status-failed":"status-pending");
+return el;
+}
+function normalizeNetwork(value){
+const n=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+if(n.includes("MTN"))return "MTN";
+if(n.includes("GLO"))return "GLO";
+if(n.includes("AIRTEL"))return "AIRTEL";
+if(n.includes("9MOBILE")||n.includes("ETISALAT"))return "9MOBILE";
+return "";
+}
+function planNetwork(plan){
+const m=plan.provider_metadata||{};
+return normalizeNetwork(m.network_name||m.network||plan.name);
+}
+function validPhone(phone){
+const digits=phone.replace(/\D/g,"");
+return digits.length>=10&&digits.length<=14;
+}
+
+/* NAVIGATION */
+const pageNames={
+home:"Dashboard",wallet:"My Wallet",airtime:"Airtime",
+data:"Buy Data",services:"Other Services",history:"Transactions",
+developer:"Developer Centre",referrals:"Referrals",
+support:"Support",settings:"Settings",admin:"Admin Centre"
+};
+
+function navigate(page){
+if(page==="admin"&&!isAdmin)return;
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+const target=$("page-"+page);
+if(!target)return;
+target.classList.add("active");
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>{
+btn.classList.toggle("active",btn.dataset.page===page);
+});
+
+$("pageTitle").textContent=pageNames[page]||"S 2027";
+$("sidebar").classList.remove("open");
+
+if(page==="wallet")refreshWallet();
+if(page==="history")loadTransactions();
+if(page==="developer")loadApiWebsites();
+if(page==="services")loadServices();
+if(page==="data")loadServices();
+if(page==="admin"&&isAdmin)loadStaging();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>{
+btn.addEventListener("click",()=>navigate(btn.dataset.page));
+});
+document.querySelectorAll("[data-go]").forEach(btn=>{
+btn.addEventListener("click",()=>navigate(btn.dataset.go));
+});
+document.querySelectorAll("[data-go]").forEach(btn=>{
+btn.addEventListener("click",()=>navigate(btn.dataset.go));
+});
+$("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+/* AUTH SCREEN */
 function showAuth(){
-$("dashboard").classList.add("hidden");
+$("app").classList.add("hidden");
 $("authScreen").classList.remove("hidden");
-$("adminPanel").classList.add("hidden");
+}
+function showApp(){
+$("authScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
 }
 function showLoginPanel(){
 $("registerPanel").classList.add("hidden");
 $("loginPanel").classList.remove("hidden");
-clearMessage();
+clearMessage("authMessage");
 }
 function showRegisterPanel(){
 $("loginPanel").classList.add("hidden");
 $("registerPanel").classList.remove("hidden");
-clearMessage();
+clearMessage("authMessage");
 }
 $("showLogin").addEventListener("click",showLoginPanel);
 $("showRegister").addEventListener("click",showRegisterPanel);
 
-function addTextElement(parent,tag,text,className){
-const el=document.createElement(tag);
-el.textContent=text;
-if(className)el.className=className;
-parent.appendChild(el);
-return el;
+/* PROFILE AND STARTUP */
+async function loadDashboard(user){
+if(!user)return;
+currentUser=user;
+isAdmin=false;
+
+const {data:profile,error}=await db.from("profiles")
+.select("id,full_name,phone,account_role")
+.eq("id",user.id).maybeSingle();
+
+if(error||!profile){
+showAuth();
+message("authMessage","Your account profile could not be loaded. Contact support.");
+return;
 }
-function formatNaira(value){
-return "₦"+Number(value).toLocaleString("en-NG",{
-minimumFractionDigits:2,maximumFractionDigits:2
+
+isAdmin=profile.account_role==="admin";
+showApp();
+
+const name=profile.full_name||user.user_metadata?.full_name||"User";
+$("userName").textContent=name;
+$("avatar").textContent=name.charAt(0).toUpperCase();
+$("accountRole")?.textContent;
+$("settingsName").value=name;
+$("settingsEmail").value=user.email||"";
+$("settingsPhone").value=profile.phone||"";
+$("settingsRole").value=isAdmin?"Administrator":"Customer";
+
+$("adminNavigation").classList.toggle("hidden",!isAdmin);
+
+await Promise.allSettled([
+refreshWallet(),
+loadTransactions(),
+loadServices(),
+loadApiWebsites()
+]);
+
+if(isAdmin)await loadStaging();
+navigate("home");
+}
+
+async function startApp(){
+const {data,error}=await db.auth.getSession();
+if(error){showAuth();return;}
+if(data.session?.user){
+await loadDashboard(data.session.user);
+}else showAuth();
+}
+
+/* WALLET */
+async function refreshWallet(){
+if(!currentUser)return;
+
+const {data,error}=await db.from("wallets")
+.select("id,user_id,balance,currency,status")
+.eq("user_id",currentUser.id).maybeSingle();
+
+if(error){
+console.error(error);
+$("walletBalance").textContent="Unavailable";
+$("homeBalance").textContent="Unavailable";
+$("walletStatus").textContent="Could not load wallet";
+return;
+}
+
+walletData=data;
+const balance=data?.balance??0;
+$("walletBalance").textContent=naira(balance);
+$("homeBalance").textContent=naira(balance);
+$("walletStatus").textContent="Wallet status: "+(data?.status||"Not created");
+$("walletCurrency").textContent="Currency: "+(data?.currency||"NGN");
+$("walletAccountStatus").textContent="Status: "+(data?.status||"Not created");
+$("homeStatus").textContent=data?.status==="active"?"Active":"Review";
+
+await Promise.allSettled([loadDeposits(),loadLedger()]);
+}
+
+$("refreshWallet").addEventListener("click",refreshWallet);
+$("showDeposit").addEventListener("click",()=>{
+$("depositPanel").classList.toggle("hidden");
+});
+
+$("depositForm").addEventListener("submit",async e=>{
+e.preventDefault();
+if(!currentUser)return;
+
+const amount=Number($("depositAmount").value);
+if(!Number.isInteger(amount)||amount<100||amount>1000000){
+message("depositMessage","Enter an amount between ₦100 and ₦1,000,000.");
+return;
+}
+
+const btn=$("depositBtn");
+setButton(btn,true,"Continue to Paystack");
+clearMessage("depositMessage");
+
+try{
+const {data,error}=await db.functions.invoke("wallet-deposit-initialize",{
+body:{amount}
+});
+if(error)throw error;
+if(!data?.success||!data.authorization_url)throw new Error(data?.error||"Payment initialization failed.");
+
+message("depositMessage","Payment session created. Redirecting to Paystack...","success");
+window.location.assign(data.authorization_url);
+}catch(err){
+console.error(err);
+message("depositMessage",err.message||"Unable to start payment.");
+setButton(btn,false,"Continue to Paystack");
+}
+});
+
+async function loadDeposits(){
+const box=$("depositHistory");
+const {data,error}=await db.from("wallet_deposits")
+.select("id,amount,provider_reference,status,created_at,verified_at")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false}).limit(30);
+
+if(error){box.textContent="Unable to load funding history.";return;}
+if(!data?.length){box.className="empty";box.textContent="No wallet funding records yet.";return;}
+
+const wrap=document.createElement("div");
+wrap.className="table-wrap";
+const table=document.createElement("table");
+table.innerHTML="<thead><tr><th>Amount</th><th>Reference</th><th>Status</th><th>Date</th></tr></thead>";
+const tbody=document.createElement("tbody");
+
+data.forEach(item=>{
+const tr=document.createElement("tr");
+tr.appendChild(make("td",naira(item.amount)));
+tr.appendChild(make("td",item.provider_reference));
+const td=document.createElement("td");td.appendChild(statusBadge(item.status));tr.appendChild(td);
+tr.appendChild(make("td",new Date(item.created_at).toLocaleString()));
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);wrap.appendChild(table);
+box.className="";box.innerHTML="";box.appendChild(wrap);
+}
+
+async function loadLedger(){
+const box=$("walletLedger");
+const {data,error}=await db.from("wallet_ledger")
+.select("entry_type,direction,amount,balance_after,reference,description,created_at")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false}).limit(30);
+
+if(error){box.textContent="Unable to load wallet activity.";return;}
+if(!data?.length){box.className="empty";box.textContent="No wallet activity yet.";return;}
+
+const wrap=document.createElement("div");
+wrap.className="table-wrap";
+const table=document.createElement("table");
+table.innerHTML="<thead><tr><th>Activity</th><th>Amount</th><th>Balance after</th><th>Date</th></tr></thead>";
+const tbody=document.createElement("tbody");
+
+data.forEach(item=>{
+const tr=document.createElement("tr");
+tr.appendChild(make("td",item.description||item.entry_type));
+tr.appendChild(make("td",(item.direction==="credit"?"+":"-")+naira(item.amount)));
+tr.appendChild(make("td",naira(item.balance_after)));
+tr.appendChild(make("td",new Date(item.created_at).toLocaleDateString()));
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);wrap.appendChild(table);
+box.className="";box.innerHTML="";box.appendChild(wrap);
+}
+
+$("refreshDeposits").addEventListener("click",loadDeposits);
+
+/* SERVICES AND DATA PLANS */
+async function loadServices(){
+const box=$("serviceList");
+const {data,error}=await db.from("service_catalog")
+.select("id,name,description,service_type,price_amount,is_variable_amount,provider_metadata")
+.eq("is_active",true).order("name");
+
+if(error){
+box.innerHTML='<div class="empty">Unable to load service catalogue.</div>';
+return;
+}
+
+dataPlans=(data||[]).filter(x=>
+x.service_type==="data"&&!x.is_variable_amount&&x.price_amount!==null
+);
+
+updateNetworkCounts();
+selectNetwork(selectedNetwork);
+populateDryRunPlans();
+
+const other=(data||[]).filter(x=>x.service_type!=="data");
+box.innerHTML="";
+
+if(!other.length){
+box.className="empty";
+box.textContent="Other approved services will appear here when published.";
+return;
+}
+
+box.className="grid-two";
+other.forEach(service=>{
+const card=document.createElement("div");
+card.className="panel";
+addText(card,"h3",service.name||"Service");
+addText(card,"p",service.description||"Available service");
+addText(card,"p",service.is_variable_amount?"Variable amount":naira(service.price_amount));
+box.appendChild(card);
 });
 }
 
-/* DEVELOPER API MANAGEMENT */
-
-function showApiMessage(message,type="error"){
-const box=$("apiMessage");
-box.textContent=message;
-box.className="message "+type;
+function addText(parent,tag,text){
+parent.appendChild(make(tag,text));
 }
 
+function updateNetworkCounts(){
+$("mtnCount").textContent=dataPlans.filter(x=>planNetwork(x)==="MTN").length+" plans";
+$("gloCount").textContent=dataPlans.filter(x=>planNetwork(x)==="GLO").length+" plans";
+$("airtelCount").textContent=dataPlans.filter(x=>planNetwork(x)==="AIRTEL").length+" plans";
+$("nineCount").textContent=dataPlans.filter(x=>planNetwork(x)==="9MOBILE").length+" plans";
+}
+
+function selectNetwork(network){
+selectedNetwork=network;
+document.querySelectorAll(".network-card").forEach(card=>{
+card.classList.toggle("selected",card.dataset.network===network);
+});
+
+const plans=dataPlans.filter(x=>planNetwork(x)===network);
+const select=$("dataPlanSelect");
+select.innerHTML="";
+$("dataPlanSummary").classList.add("hidden");
+
+const first=make("option",plans.length?"Choose a data plan":"No plans available");
+first.value="";
+select.appendChild(first);
+
+plans.forEach(plan=>{
+const option=make("option",plan.name+" — "+naira(plan.price_amount));
+option.value=plan.id;
+select.appendChild(option);
+});
+$("networkStatus").textContent=plans.length?
+"Showing "+network+" data plans.":"No approved plans available for "+network+".";
+}
+
+document.querySelectorAll(".network-card").forEach(card=>{
+card.addEventListener("click",()=>selectNetwork(card.dataset.network));
+});
+
+$("dataPlanSelect").addEventListener("change",()=>{
+const plan=dataPlans.find(x=>x.id===$("dataPlanSelect").value);
+if(!plan){$("dataPlanSummary").classList.add("hidden");return;}
+$("selectedPlanName").textContent=plan.name;
+$("selectedNetworkName").textContent=selectedNetwork;
+$("selectedPlanPrice").textContent=naira(plan.price_amount);
+$("dataPlanSummary").classList.remove("hidden");
+});
+
+/* TRANSACTION HISTORY */
+async function loadTransactions(){
+if(!currentUser)return;
+const {data,error}=await db.from("transactions")
+.select("id,service_type,service_name,customer_identifier,amount,status,created_at")
+.eq("user_id",currentUser.id)
+.order("created_at",{ascending:false}).limit(100);
+
+if(error){
+$("transactionHistory").textContent="Unable to load transaction history.";
+$("recentTransactions").textContent="Unable to load recent transactions.";
+return;
+}
+
+$("homeTransactions").textContent=(data||[]).length;
+renderTransactionTable(data||[],"transactionHistory",false);
+renderTransactionTable((data||[]).slice(0,5),"recentTransactions",true);
+}
+
+function renderTransactionTable(data,id,compact){
+const box=$(id);
+box.innerHTML="";
+if(!data.length){
+box.className="empty";
+box.textContent="No transactions found.";
+return;
+}
+
+const wrap=document.createElement("div");
+wrap.className="table-wrap";
+const table=document.createElement("table");
+table.innerHTML="<thead><tr><th>Service</th><th>Recipient</th><th>Amount</th><th>Status</th>"+(compact?"":"<th>Date</th>")+"</tr></thead>";
+const tbody=document.createElement("tbody");
+
+data.forEach(item=>{
+const tr=document.createElement("tr");
+tr.appendChild(make("td",item.service_name||item.service_type));
+tr.appendChild(make("td",item.customer_identifier||"-"));
+tr.appendChild(make("td",naira(item.amount)));
+const td=document.createElement("td");td.appendChild(statusBadge(item.status));tr.appendChild(td);
+if(!compact)tr.appendChild(make("td",new Date(item.created_at).toLocaleString()));
+tbody.appendChild(tr);
+});
+table.appendChild(tbody);wrap.appendChild(table);
+box.className="";box.appendChild(wrap);
+}
+
+$("refreshTransactions").addEventListener("click",loadTransactions);
+
+/* DEVELOPER API */
 async function apiManage(action,extra={}){
 const {data,error}=await db.functions.invoke("s2027-api-manage",{
 body:{action,...extra}
@@ -414,111 +1257,106 @@ $("newApiKey").classList.remove("hidden");
 }
 
 async function loadApiWebsites(){
+if(!currentUser)return;
 const box=$("apiWebsiteList");
-box.innerHTML='<div class="empty">Loading your websites...</div>';
+box.className="empty";
+box.textContent="Loading connected websites...";
 
 try{
 const result=await apiManage("list");
-const websites=result.websites||[];
+const sites=result.websites||[];
+$("homeWebsites").textContent=sites.filter(s=>s.status==="active").length;
 box.innerHTML="";
 
-if(!websites.length){
-box.innerHTML='<div class="empty">You have not registered a website yet.</div>';
+if(!sites.length){
+box.className="empty";
+box.textContent="No connected websites yet.";
 return;
 }
 
-websites.forEach(site=>{
+sites.forEach(site=>{
 const card=document.createElement("div");
 card.className="api-website";
-addTextElement(card,"h4",site.website_name);
-addTextElement(card,"p",site.website_url);
-addTextElement(card,"p","Connection status: "+site.status);
-addTextElement(card,"p","API wallet balance: "+formatNaira(site.wallet_balance));
+addText(card,"h4",site.website_name);
+addText(card,"p",site.website_url);
+addText(card,"p","Status: "+site.status);
+addText(card,"p","API wallet balance: "+naira(site.wallet_balance));
 
 const actions=document.createElement("div");
 actions.className="action-row";
 
-function addApiAction(label,action,style){
-const btn=document.createElement("button");
+async function actionButton(label,action,style){
+const btn=make("button",label,"action "+(style||"secondary"));
 btn.type="button";
-btn.className="action "+(style||"secondary");
-btn.textContent=label;
-
 btn.addEventListener("click",async()=>{
-if(action==="revoke"&&!confirm("Permanently revoke this website's API access?"))return;
-
-btn.disabled=true;
-btn.textContent="Please wait...";
-
+if(action==="revoke"&&!confirm("Revoke API access for this website?"))return;
+setButton(btn,true,label);
 try{
 if(action==="rotate_key"){
 const result=await apiManage("rotate_key",{website_id:site.id});
+if(!result.api?.key)throw new Error("No new API key returned.");
 showNewApiKey(result.api.key);
-alert("Your new API key has been created. Save it securely.");
+alert("Copy and securely save your new API key.");
 }else{
 await apiManage(action,{website_id:site.id});
 }
 await loadApiWebsites();
-}catch(error){
-alert(error.message||"Request failed.");
-btn.disabled=false;
-btn.textContent=label;
+}catch(err){
+alert(err.message||"Action failed.");
+setButton(btn,false,label);
 }
 });
 actions.appendChild(btn);
 }
 
 if(site.status==="active"){
-addApiAction("Rotate API key","rotate_key");
-addApiAction("Suspend","suspend");
+actionButton("Rotate key","rotate_key");
+actionButton("Suspend","suspend");
 }else if(site.status==="suspended"){
-addApiAction("Reactivate","resume");
+actionButton("Reactivate","resume");
 }
-if(site.status!=="revoked"){
-addApiAction("Revoke","revoke","danger");
-}
+if(site.status!=="revoked")actionButton("Revoke","revoke","danger");
+
 card.appendChild(actions);
 box.appendChild(card);
 });
-}catch(error){
-console.error("API website loading:",error);
-box.innerHTML="";
-addTextElement(box,"div","Unable to load your websites: "+(error.message||"Unknown error"),"empty");
+}catch(err){
+box.className="empty";
+box.textContent="Unable to load websites: "+(err.message||"Unknown error");
 }
 }
 
-$("apiRegisterForm").addEventListener("submit",async event=>{
-event.preventDefault();
-
-const button=$("apiRegisterBtn");
+$("apiRegisterForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("apiRegisterBtn");
 const name=$("apiWebsiteName").value.trim();
-const website=$("apiWebsiteUrl").value.trim();
+const url=$("apiWebsiteUrl").value.trim();
 
-if(!name||!website){
-showApiMessage("Enter your website name and URL.");
+try{
+const parsed=new URL(url);
+if(!["https:","http:"].includes(parsed.protocol))throw new Error("Enter a valid website URL.");
+}catch{
+message("apiMessage","Enter a valid website URL.");
 return;
 }
 
-button.disabled=true;
-button.textContent="Registering...";
+setButton(btn,true,"Register website");
+clearMessage("apiMessage");
 $("newApiKey").classList.add("hidden");
-latestCreatedApiKey="";
 
 try{
 const result=await apiManage("register",{
-website_name:name,
-website_url:website
+website_name:name,website_url:url
 });
+if(!result.api?.key)throw new Error("Website registered but no API key was returned.");
 showNewApiKey(result.api.key);
-showApiMessage("Website registered. Copy your API key and keep it private.","success");
+message("apiMessage","Website registered. Copy and protect your API key.","success");
 $("apiRegisterForm").reset();
 await loadApiWebsites();
-}catch(error){
-console.error("API registration:",error);
-showApiMessage(error.message||"Website registration failed.");
+}catch(err){
+message("apiMessage",err.message||"Registration failed.");
 }finally{
-button.disabled=false;
-button.textContent="Register website";
+setButton(btn,false,"Register website");
 }
 });
 
@@ -526,358 +1364,122 @@ $("copyApiKeyBtn").addEventListener("click",async()=>{
 if(!latestCreatedApiKey)return;
 try{
 await navigator.clipboard.writeText(latestCreatedApiKey);
-$("copyApiKeyBtn").textContent="Copied";
-setTimeout(()=>{$("copyApiKeyBtn").textContent="Copy API key";},1800);
-}catch(error){
-showApiMessage("Clipboard access was blocked. Select and copy the key manually.");
+$("copyApiKeyBtn").textContent="Copied!";
+setTimeout(()=>$("copyApiKeyBtn").textContent="Copy API key",1800);
+}catch{
+message("apiMessage","Clipboard unavailable. Select and copy the key manually.");
 }
 });
 
 $("refreshApiBtn").addEventListener("click",loadApiWebsites);
 
-/* NETWORK HELPERS */
+/* ADMIN FUNCTIONS */
+async function adminFunction(name,button,label){
+if(!isAdmin)return;
+setButton(button,true,label);
+$("providerResult").classList.remove("hidden");
+$("providerResult").textContent="Contacting secure provider function...";
 
-function normalizeNetwork(value){
-const network=String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-if(network==="MTN"||network.includes("MTN"))return "MTN";
-if(network==="GLO"||network.includes("GLO"))return "GLO";
-if(network==="AIRTEL"||network.includes("AIRTEL"))return "AIRTEL";
-if(network.includes("9MOBILE")||network.includes("ETISALAT"))return "9MOBILE";
-return "";
-}
-function getPlanNetwork(plan){
-const metadata=plan.provider_metadata||{};
-return normalizeNetwork(metadata.network_name||metadata.network||plan.name);
-}
-function getNetworkPlans(network){
-return dataPlans.filter(plan=>getPlanNetwork(plan)===network);
-}
-function updateNetworkCounts(){
-$("mtnCount").textContent=getNetworkPlans("MTN").length+" plans";
-$("gloCount").textContent=getNetworkPlans("GLO").length+" plans";
-$("airtelCount").textContent=getNetworkPlans("AIRTEL").length+" plans";
-const nineCount=getNetworkPlans("9MOBILE").length;
-$("nineCount").textContent=nineCount?nineCount+" plans":"Coming soon";
-}
-function selectNetwork(network){
-selectedNetwork=network;
-document.querySelectorAll(".network-card").forEach(card=>{
-card.classList.toggle("selected",card.dataset.network===network);
-});
+try{
+const {data,error}=await db.functions.invoke(name,{body:{}});
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
+$("providerResult").textContent=JSON.stringify(data,null,2);
 
-const plans=getNetworkPlans(network);
-const select=$("dataPlanSelect");
-select.innerHTML="";
-selectedDataPlan=null;
-$("dataPlanSummary").classList.add("hidden");
-$("dataOrderSummary").classList.add("hidden");
-$("dataContinueBtn").disabled=true;
-
-if(!plans.length){
-const option=document.createElement("option");
-option.value="";
-option.textContent="No plans available for this network yet";
-select.appendChild(option);
-$("networkStatus").textContent=network+" plans are not available yet.";
-return;
-}
-
-$("networkStatus").textContent="Showing "+network+" data plans.";
-const first=document.createElement("option");
-first.value="";
-first.textContent="Choose a "+network+" data plan";
-select.appendChild(first);
-
-plans.forEach(plan=>{
-const option=document.createElement("option");
-option.value=plan.id;
-option.textContent=plan.name+" — "+formatNaira(plan.price_amount);
-select.appendChild(option);
-});
-}
-
-document.querySelectorAll(".network-card").forEach(card=>{
-card.addEventListener("click",()=>selectNetwork(card.dataset.network));
-});
-
-/* DASHBOARD */
-
-async function loadDashboard(user){
-if(!user)return;
-currentUser=user;
-isAdmin=false;
-showDashboard();
-
-$("accountEmail").textContent="Email: "+(user.email||"Not available");
-$("userName").textContent=user.user_metadata?.full_name||"User";
-$("accountRole").textContent="Checking account permissions...";
-$("adminPanel").classList.add("hidden");
-
-const {data:profile,error}=await db.from("profiles")
-.select("full_name,account_role")
-.eq("id",user.id)
-.maybeSingle();
-
-if(error){
-console.error("Profile read error:",error.message);
-$("accountRole").textContent="Account permissions could not be loaded.";
-$("serviceList").innerHTML='<div class="empty">Your account profile could not be loaded. Please refresh or sign in again.</div>';
-return;
-}
-if(!profile){
-$("accountRole").textContent="Account profile not found. Please contact support.";
-$("serviceList").innerHTML='<div class="empty">Your account profile is not ready. Please contact support.</div>';
-return;
-}
-
-if(profile.full_name)$("userName").textContent=profile.full_name;
-isAdmin=profile.account_role==="admin";
-$("accountRole").textContent=isAdmin?"Account type: Administrator":"Account type: Customer";
-
-if(isAdmin){
-$("adminPanel").classList.remove("hidden");
+if(name==="smeapi-sync-catalogue"){
 await loadStaging();
+await loadServices();
+}
+}catch(err){
+$("providerResult").textContent="Request failed: "+(err.message||"Unknown error");
+}finally{
+setButton(button,false,label);
+}
 }
 
-await Promise.allSettled([loadServices(),loadApiWebsites()]);
-}
-
-/* SERVICE CATALOGUE */
-
-async function loadServices(){
-const box=$("serviceList");
-const select=$("dataPlanSelect");
-box.innerHTML='<div class="empty">Loading other services...</div>';
-select.innerHTML='<option value="">Loading data plans...</option>';
-selectedDataPlan=null;
-dataPlans=[];
-$("dataPlanSummary").classList.add("hidden");
-$("dataOrderSummary").classList.add("hidden");
-$("dataPlanCount").textContent="Loading plans...";
-
-const {data,error}=await db.from("service_catalog")
-.select("id,name,description,service_type,price_amount,is_variable_amount,provider_metadata")
-.eq("is_active",true)
-.order("name");
-
-if(error){
-console.error("Catalogue error:",error.message);
-box.innerHTML='<div class="empty">Unable to load services. Please try again later.</div>';
-select.innerHTML='<option value="">Unable to load plans</option>';
-$("dataPlanCount").textContent="Unavailable";
-return;
-}
-
-const allServices=data||[];
-dataPlans=allServices.filter(service=>
-service.service_type==="data"&&!service.is_variable_amount&&service.price_amount!==null
-);
-
-$("dataPlanCount").textContent=dataPlans.length+" plans available";
-updateNetworkCounts();
-if(isAdmin)populateDryRunPlans();
-selectNetwork(selectedNetwork);
-
-const otherServices=allServices.filter(service=>service.service_type!=="data");
-box.innerHTML="";
-
-if(!otherServices.length){
-box.innerHTML='<div class="empty">Other services will appear here when they are added to the approved catalogue.</div>';
-}else{
-otherServices.forEach(service=>{
-const card=document.createElement("div");
-card.className="service-card";
-addTextElement(card,"h4",service.name||"Service");
-addTextElement(card,"p",service.description||"Available service");
-const priceText=service.is_variable_amount?"Choose amount at checkout":service.price_amount!==null?formatNaira(service.price_amount):"Price unavailable";
-addTextElement(card,"p",priceText,"price");
-box.appendChild(card);
+$("connectionBtn").addEventListener("click",()=>{
+adminFunction("smeapi-connection-check",$("connectionBtn"),"Test connection");
 });
-}
-}
-
-/* SAFE DATA DRY RUN */
+$("syncBtn").addEventListener("click",()=>{
+if(!confirm("Synchronize provider catalogue items for review?"))return;
+adminFunction("smeapi-sync-catalogue",$("syncBtn"),"Sync catalogue");
+});
 
 function populateDryRunPlans(){
 const select=$("dryRunPlan");
 if(!select)return;
 select.innerHTML="";
-const first=document.createElement("option");
-first.value="";
-first.textContent="Choose a data plan";
-select.appendChild(first);
+select.appendChild(make("option","Choose a data plan"));
 dataPlans.forEach(plan=>{
-const option=document.createElement("option");
+const option=make("option",plan.name+" — "+naira(plan.price_amount));
 option.value=plan.id;
-option.textContent=plan.name+" — "+formatNaira(plan.price_amount);
 select.appendChild(option);
 });
 }
 
-async function runDataDryRun(){
-if(!isAdmin||!currentUser){
-alert("Administrator access required.");
-return;
-}
-const planId=$("dryRunPlan").value;
+async function runDryRun(){
+if(!isAdmin)return;
+const plan=$("dryRunPlan").value;
 const phone=$("dryRunPhone").value.trim();
-const button=$("dryRunBtn");
-const result=$("dryRunResult");
+if(!plan){alert("Choose a plan.");return;}
+if(!validPhone(phone)){alert("Enter a valid phone number.");return;}
 
-if(!planId){alert("Select a data plan first.");return;}
-if(!phone){alert("Enter a recipient phone number.");return;}
-
-button.disabled=true;
-button.textContent="Validating...";
-result.classList.remove("hidden");
-result.textContent="Running safe validation. No payment or provider request will be made.";
+const btn=$("dryRunBtn");
+setButton(btn,true,"Run validation");
+$("dryRunResult").classList.remove("hidden");
 
 try{
 const {data,error}=await db.functions.invoke("smeapi-data-dry-run",{
-body:{catalogue_id:planId,customer_identifier:phone}
+body:{catalogue_id:plan,customer_identifier:phone}
 });
 if(error)throw error;
-if(!data)throw new Error("No response received.");
-result.textContent=JSON.stringify(data,null,2);
+$("dryRunResult").textContent=JSON.stringify(data,null,2);
 }catch(err){
-console.error("Dry-run error:",err);
-result.textContent="Validation request failed: "+(err.message||"Unknown error");
+$("dryRunResult").textContent=err.message||"Validation failed.";
 }finally{
-button.disabled=false;
-button.textContent="Run safe validation";
+setButton(btn,false,"Run validation");
 }
 }
-$("dryRunBtn").addEventListener("click",runDataDryRun);
+$("dryRunBtn").addEventListener("click",runDryRun);
 
-/* DATA PLAN SELECTION */
-
-function updateDataSelection(){
-const planId=$("dataPlanSelect").value;
-selectedDataPlan=dataPlans.find(plan=>plan.id===planId)||null;
-$("dataOrderSummary").classList.add("hidden");
-
-if(!selectedDataPlan){
-$("dataPlanSummary").classList.add("hidden");
-$("dataContinueBtn").disabled=true;
-return;
-}
-
-$("selectedPlanName").textContent=selectedDataPlan.name;
-$("selectedNetworkName").textContent=selectedNetwork;
-$("selectedPlanPrice").textContent=formatNaira(selectedDataPlan.price_amount);
-$("dataPlanSummary").classList.remove("hidden");
-updateOrderSummary();
-}
-
-function updateOrderSummary(){
-const phone=$("dataPhone").value.trim();
-if(!selectedDataPlan||!phone){
-$("dataOrderSummary").classList.add("hidden");
-$("dataContinueBtn").disabled=true;
-return;
-}
-const digits=phone.replace(/\D/g,"");
-if(digits.length<10||digits.length>14){
-$("dataOrderSummary").classList.add("hidden");
-$("dataContinueBtn").disabled=true;
-return;
-}
-$("summaryPlan").textContent=selectedDataPlan.name;
-$("summaryNetwork").textContent=selectedNetwork;
-$("summaryPhone").textContent=phone;
-$("summaryPrice").textContent=formatNaira(selectedDataPlan.price_amount);
-$("dataOrderSummary").classList.remove("hidden");
-$("dataContinueBtn").disabled=true;
-}
-$("dataPlanSelect").addEventListener("change",updateDataSelection);
-$("dataPhone").addEventListener("input",updateOrderSummary);
-$("dataContinueBtn").addEventListener("click",()=>{
-$("dataNotice").textContent="Checkout is not available yet. Payment and provider fulfilment are still disabled.";
-});
-
-/* ADMIN PROVIDER FUNCTIONS */
-
-async function providerAction(functionName,button,normalText){
-if(!isAdmin||!currentUser){alert("Administrator access required.");return;}
-button.disabled=true;
-button.textContent="Please wait...";
-const result=$("providerResult");
-result.classList.remove("hidden");
-result.textContent="Contacting secure provider function...";
-
-try{
-const {data,error}=await db.functions.invoke(functionName,{body:{}});
-if(error)throw error;
-if(data?.error)throw new Error(data.error);
-result.textContent=JSON.stringify(data,null,2);
-if(functionName==="smeapi-sync-catalogue"){
-await loadStaging();
-await loadServices();
-}
-}catch(err){
-console.error(functionName+" error:",err);
-result.textContent="Request failed: "+(err.message||"Unknown error");
-}finally{
-button.disabled=false;
-button.textContent=normalText;
-}
-}
-$("connectionBtn").addEventListener("click",()=>{
-providerAction("smeapi-connection-check",$("connectionBtn"),"Test SMEAPI connection");
-});
-$("syncBtn").addEventListener("click",async()=>{
-if(!isAdmin)return;
-if(!confirm("Synchronise the SMEAPI data-plan catalogue into the review staging area? No services will be published automatically."))return;
-await providerAction("smeapi-sync-catalogue",$("syncBtn"),"Sync data catalogue");
-});
-
-/* STAGING REVIEW */
-
+/* STAGING */
 async function loadStaging(){
-if(!isAdmin||!currentUser)return;
+if(!isAdmin)return;
 const box=$("stagingList");
-box.innerHTML='<div class="empty">Loading staged items...</div>';
+box.className="empty";
+box.textContent="Loading staged items...";
 
 const {data,error}=await db.from("provider_catalogue_staging")
-.select("id,service_family,display_name,network_name,vendor_price_amount,currency,review_status,review_note")
+.select("id,service_family,display_name,network_name,vendor_price_amount,currency,review_status")
 .eq("provider","SMEAPI")
-.order("last_seen_at",{ascending:false})
-.limit(100);
+.order("last_seen_at",{ascending:false}).limit(100);
 
-if(error){
-console.error("Staging error:",error.message);
-box.innerHTML='<div class="empty">Could not load staged items. Check administrator permissions.</div>';
-return;
-}
-if(!data||!data.length){
-box.innerHTML='<div class="empty">No staged provider items found. Run the catalogue sync first.</div>';
-return;
-}
+if(error){box.textContent="Unable to load staging records.";return;}
+if(!data?.length){box.textContent="No staged items. Run catalogue sync.";return;}
 
 box.innerHTML="";
 data.forEach(item=>{
 const card=document.createElement("div");
 card.className="staging-item";
-addTextElement(card,"h4",item.display_name||"Unnamed service");
-const details="Type: "+(item.service_family||"Unknown")+
+addText(card,"h4",item.display_name||"Unnamed item");
+addText(card,"p",
+"Type: "+item.service_family+
 "\nNetwork: "+(item.network_name||"Not mapped")+
-"\nVendor price: "+(item.vendor_price_amount===null?"Not supplied":formatNaira(item.vendor_price_amount))+
-"\nCurrency: "+(item.currency||"Unknown");
-addTextElement(card,"p",details);
-addTextElement(card,"span",(item.review_status||"pending").replaceAll("_"," "),"badge");
+"\nVendor price: "+(item.vendor_price_amount===null?"Not supplied":naira(item.vendor_price_amount))
+);
+card.appendChild(statusBadge(item.review_status));
 
-if(item.review_status!=="approved"&&item.review_status!=="rejected"){
+if(!["approved","rejected"].includes(item.review_status)){
 const actions=document.createElement("div");
-actions.className="staging-actions";
-const approve=document.createElement("button");
-approve.className="action";
-approve.textContent="Approve data plan";
+actions.className="action-row";
+
+const approve=make("button","Approve","action");
 approve.disabled=!(item.service_family==="data"&&Number(item.vendor_price_amount)>0);
 approve.addEventListener("click",()=>reviewItem(item,"approve",approve));
-const reject=document.createElement("button");
-reject.className="action danger";
-reject.textContent="Reject";
+
+const reject=make("button","Reject","action danger");
 reject.addEventListener("click",()=>reviewItem(item,"reject",reject));
+
 actions.append(approve,reject);
 card.appendChild(actions);
 }
@@ -886,70 +1488,69 @@ box.appendChild(card);
 }
 
 async function reviewItem(item,decision,button){
-if(!isAdmin||!currentUser)return;
-const promptText=decision==="approve"?"Enter a short review note confirming the vendor price and network mapping:":"Enter a reason for rejecting this item:";
-let note=prompt(promptText);
+if(!isAdmin)return;
+let note=prompt("Enter your review note:");
 if(note===null)return;
 note=note.trim();
-if(note.length<5){alert("Please enter a review note of at least 5 characters.");return;}
+if(note.length<5){alert("Enter at least 5 characters.");return;}
 
-button.disabled=true;
-button.textContent="Saving...";
+setButton(button,true,"Saving...");
 try{
 const {data,error}=await db.functions.invoke("s2027-admin-review-provider-catalogue",{
 body:{staging_id:item.id,decision,note}
 });
 if(error)throw error;
 if(data?.error)throw new Error(data.error);
-alert(decision==="approve"?"Service approved and added to the customer catalogue.":"Staged item rejected.");
+alert("Review saved.");
 await loadStaging();
 await loadServices();
 }catch(err){
-console.error("Review error:",err);
-alert("Review failed: "+(err.message||"Unknown error"));
-button.disabled=false;
-button.textContent=decision==="approve"?"Approve data plan":"Reject";
+alert(err.message||"Review failed.");
+setButton(button,false,decision==="approve"?"Approve":"Reject");
 }
 }
 $("refreshStagingBtn").addEventListener("click",loadStaging);
 
 /* REGISTRATION */
+$("registerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+clearMessage("authMessage");
 
-$("registerForm").addEventListener("submit",async event=>{
-event.preventDefault();
-clearMessage();
-const button=$("registerBtn");
+const btn=$("registerBtn");
+setButton(btn,true,"Create account");
+
+try{
 const fullName=$("regName").value.trim();
 const phone=$("regPhone").value.trim();
 const email=$("regEmail").value.trim();
 const password=$("regPassword").value;
-if(password.length<8){showMessage("Password must contain at least 8 characters.");return;}
-setLoading(button,true,"Create account");
-try{
+
+if(password.length<8)throw new Error("Password must contain at least 8 characters.");
+
 const {data,error}=await db.auth.signUp({
 email,password,options:{data:{full_name:fullName,phone}}
 });
 if(error)throw error;
+
 if(data.session&&data.user){
-showMessage("Account created successfully.","success");
 await loadDashboard(data.user);
 }else{
-showMessage("Registration received. Sign in after completing any email verification required by your account settings.","success");
+message("authMessage","Registration successful. Complete any required email verification, then sign in.","success");
 }
 }catch(err){
-showMessage(err.message||"Registration failed.");
+message("authMessage",err.message||"Registration failed.");
 }finally{
-setLoading(button,false,"Create account");
+setButton(btn,false,"Create account");
 }
 });
 
 /* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+clearMessage("authMessage");
+const btn=$("loginBtn");
+setButton(btn,true,"Sign in");
 
-$("loginForm").addEventListener("submit",async event=>{
-event.preventDefault();
-clearMessage();
-const button=$("loginBtn");
-setLoading(button,true,"Sign in");
 try{
 const {data,error}=await db.auth.signInWithPassword({
 email:$("loginEmail").value.trim(),
@@ -958,17 +1559,16 @@ password:$("loginPassword").value
 if(error)throw error;
 await loadDashboard(data.user);
 }catch(err){
-showMessage(err.message||"Sign in failed.");
+message("authMessage",err.message||"Sign in failed.");
 }finally{
-setLoading(button,false,"Sign in");
+setButton(btn,false,"Sign in");
 }
 });
 
 /* LOGOUT */
-
-$("logoutBtn").addEventListener("click",async()=>{
-const button=$("logoutBtn");
-button.disabled=true;
+async function logout(){
+const btn=$("logoutBtn");
+btn.disabled=true;
 try{
 const {error}=await db.auth.signOut();
 if(error)throw error;
@@ -977,27 +1577,15 @@ isAdmin=false;
 showAuth();
 showLoginPanel();
 }catch(err){
-alert("Unable to sign out: "+err.message);
+alert(err.message||"Unable to sign out.");
 }finally{
-button.disabled=false;
+btn.disabled=false;
 }
-});
+}
+$("logoutBtn").addEventListener("click",logout);
+$("sideLogout").addEventListener("click",logout);
 
-/* START APPLICATION */
-
-async function startApp(){
-const {data,error}=await db.auth.getSession();
-if(error){
-console.error("Session error:",error.message);
-return;
-}
-if(data.session?.user){
-await loadDashboard(data.session.user);
-}else{
-showAuth();
-}
-}
-
+/* AUTH STATE */
 db.auth.onAuthStateChange((event,session)=>{
 if(event==="SIGNED_OUT"){
 currentUser=null;
