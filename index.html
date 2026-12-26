@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -258,7 +259,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="field"><label>Network</label><select id="airtimeNetwork"><option value="">Choose network</option><option value="MTN">MTN</option><option value="GLO">Glo</option><option value="AIRTEL">Airtel</option><option value="9MOBILE">9mobile</option></select></div>
 <div class="field"><label>Phone number</label><input id="airtimePhone" type="tel" maxlength="14" placeholder="08012345678"></div>
 <div class="field"><label>Amount (₦)</label><input id="airtimeAmount" type="number" min="50" max="100000" placeholder="Enter amount"></div>
-<div class="notice">Airtime purchases are not enabled on this screen yet. Wallet debit and provider fulfilment must be connected and tested before purchases can be submitted.</div>
+<div class="notice">Airtime purchases are not enabled yet. Provider pricing and secure checkout must be configured first.</div>
 <button class="primary" disabled>Purchase airtime — Coming soon</button>
 </div>
 </section>
@@ -275,11 +276,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p id="networkStatus" class="muted" style="font-size:12px;margin-bottom:14px">Showing MTN plans.</p>
 <div class="field"><label>Available data plans</label><select id="dataPlanSelect"><option value="">Loading plans...</option></select></div>
 <div id="dataPlanSummary" class="plan-summary hidden">
-<p>Plan: <strong id="selectedPlanName"></strong></p><p>Network: <strong id="selectedNetworkName"></strong></p><p class="total" id="selectedPlanPrice"></p>
+<p>Plan: <strong id="selectedPlanName"></strong></p>
+<p>Network: <strong id="selectedNetworkName"></strong></p>
+<p class="total" id="selectedPlanPrice"></p>
 </div>
 <div class="field"><label>Recipient phone number</label><input id="dataPhone" type="tel" maxlength="14" placeholder="08012345678"></div>
-<div class="notice">Plan selection is available. Actual purchases remain disabled until the wallet debit, idempotency and provider fulfilment flow is fully connected and tested.</div>
-<button class="primary" disabled>Purchase data — Coming soon</button>
+<div class="notice">Your wallet will only be charged after you confirm the selected plan and recipient number. An order may then be queued for provider fulfilment.</div>
+<button class="primary" id="purchaseDataBtn" type="button">Purchase data</button>
+<div id="dataPurchaseMessage" class="message" role="status"></div>
 </div>
 </section>
 
@@ -341,7 +345,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <section class="page" id="page-admin">
 <div class="welcome"><h2>Administrator Centre</h2><p>Manage the provider catalogue and platform operations.</p></div>
-
 <div class="panel">
 <span class="admin-label">ADMINISTRATOR</span>
 <h3>SMEAPI provider connection</h3>
@@ -352,18 +355,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 <div id="providerResult" class="result hidden"></div>
 </div>
-
-<!-- PAYSTACK CONNECTION CHECK -->
 <div class="panel">
 <span class="admin-label">PAYMENT PROVIDER</span>
 <h3>Paystack provider connection</h3>
 <p>Verify your Paystack API connection without creating a payment or charging your account.</p>
-<div class="action-row">
-<button class="action" id="paystackConnectionBtn">Test Paystack connection</button>
-</div>
+<div class="action-row"><button class="action" id="paystackConnectionBtn">Test Paystack connection</button></div>
 <div id="paystackResult" class="result hidden"></div>
 </div>
-
 <div class="panel">
 <h3>Safe data purchase validator</h3>
 <p>This validates plan details without charging a wallet or contacting the provider.</p>
@@ -372,7 +370,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <button class="action" id="dryRunBtn">Run validation</button>
 <div id="dryRunResult" class="result hidden"></div>
 </div>
-
 <div class="panel">
 <div class="panel-head"><h3>Provider catalogue staging</h3><button class="secondary" id="refreshStagingBtn">Refresh</button></div>
 <div id="stagingList" class="empty">Load staged items.</div>
@@ -406,6 +403,7 @@ let walletData=null;
 let dataPlans=[];
 let selectedNetwork="MTN";
 let latestCreatedApiKey="";
+let pendingDataIdempotencyKey=null;
 
 $("apiBaseUrl").textContent=API_BASE;
 
@@ -442,7 +440,8 @@ const m=plan.provider_metadata||{};
 return normalizeNetwork(m.network_name||m.network||plan.name);
 }
 function validPhone(phone){
-const digits=phone.replace(/\D/g,"");return digits.length>=10&&digits.length<=14;
+const digits=phone.replace(/\D/g,"");
+return digits.length>=10&&digits.length<=14;
 }
 
 const pageNames={home:"Dashboard",wallet:"My Wallet",airtime:"Airtime",data:"Buy Data",services:"Other Services",history:"Transactions",developer:"Developer Centre",referrals:"Referrals",support:"Support",settings:"Settings",admin:"Admin Centre"};
@@ -503,7 +502,13 @@ if(data.session?.user)await loadDashboard(data.session.user);else showAuth();
 async function refreshWallet(){
 if(!currentUser)return;
 const {data,error}=await db.from("wallets").select("id,user_id,balance,currency,status").eq("user_id",currentUser.id).maybeSingle();
-if(error){console.error(error);$("walletBalance").textContent="Unavailable";$("homeBalance").textContent="Unavailable";$("walletStatus").textContent="Could not load wallet";return}
+if(error){
+console.error(error);
+$("walletBalance").textContent="Unavailable";
+$("homeBalance").textContent="Unavailable";
+$("walletStatus").textContent="Could not load wallet";
+return;
+}
 walletData=data;
 const balance=data?.balance??0;
 $("walletBalance").textContent=naira(balance);
@@ -520,7 +525,10 @@ $("showDeposit").addEventListener("click",()=>$("depositPanel").classList.toggle
 $("depositForm").addEventListener("submit",async e=>{
 e.preventDefault();if(!currentUser)return;
 const amount=Number($("depositAmount").value);
-if(!Number.isInteger(amount)||amount<100||amount>1000000){message("depositMessage","Enter an amount between ₦100 and ₦1,000,000.");return}
+if(!Number.isInteger(amount)||amount<100||amount>1000000){
+message("depositMessage","Enter an amount between ₦100 and ₦1,000,000.");
+return;
+}
 const btn=$("depositBtn");setButton(btn,true,"Continue to Paystack");clearMessage("depositMessage");
 try{
 const {data,error}=await db.functions.invoke("wallet-deposit-initialize",{body:{amount}});
@@ -528,7 +536,11 @@ if(error)throw error;
 if(!data?.success||!data.authorization_url)throw new Error(data?.error||"Payment initialization failed.");
 message("depositMessage","Payment session created. Redirecting to Paystack...","success");
 window.location.assign(data.authorization_url);
-}catch(err){console.error(err);message("depositMessage",err.message||"Unable to start payment.");setButton(btn,false,"Continue to Paystack")}
+}catch(err){
+console.error(err);
+message("depositMessage",err.message||"Unable to start payment.");
+setButton(btn,false,"Continue to Paystack");
+}
 });
 
 async function loadDeposits(){
@@ -577,8 +589,11 @@ const box=$("serviceList");
 const {data,error}=await db.from("service_catalog").select("id,name,description,service_type,price_amount,is_variable_amount,provider_metadata").eq("is_active",true).order("name");
 if(error){box.innerHTML='<div class="empty">Unable to load service catalogue.</div>';return}
 dataPlans=(data||[]).filter(x=>x.service_type==="data"&&!x.is_variable_amount&&x.price_amount!==null);
-updateNetworkCounts();selectNetwork(selectedNetwork);populateDryRunPlans();
-const other=(data||[]).filter(x=>x.service_type!=="data");box.innerHTML="";
+updateNetworkCounts();
+selectNetwork(selectedNetwork);
+populateDryRunPlans();
+const other=(data||[]).filter(x=>x.service_type!=="data");
+box.innerHTML="";
 if(!other.length){box.className="empty";box.textContent="Other approved services will appear here when published.";return}
 box.className="grid-two";
 other.forEach(service=>{
@@ -603,23 +618,121 @@ const plans=dataPlans.filter(x=>planNetwork(x)===network);
 const select=$("dataPlanSelect");select.innerHTML="";
 $("dataPlanSummary").classList.add("hidden");
 const first=make("option",plans.length?"Choose a data plan":"No plans available");first.value="";select.appendChild(first);
-plans.forEach(plan=>{const option=make("option",plan.name+" — "+naira(plan.price_amount));option.value=plan.id;select.appendChild(option)});
+plans.forEach(plan=>{
+const option=make("option",plan.name+" — "+naira(plan.price_amount));
+option.value=plan.id;select.appendChild(option);
+});
 $("networkStatus").textContent=plans.length?"Showing "+network+" data plans.":"No approved plans available for "+network+".";
+pendingDataIdempotencyKey=null;
 }
 document.querySelectorAll(".network-card").forEach(card=>card.addEventListener("click",()=>selectNetwork(card.dataset.network)));
+
 $("dataPlanSelect").addEventListener("change",()=>{
+pendingDataIdempotencyKey=null;
 const plan=dataPlans.find(x=>x.id===$("dataPlanSelect").value);
 if(!plan){$("dataPlanSummary").classList.add("hidden");return}
 $("selectedPlanName").textContent=plan.name;
 $("selectedNetworkName").textContent=selectedNetwork;
 $("selectedPlanPrice").textContent=naira(plan.price_amount);
 $("dataPlanSummary").classList.remove("hidden");
+clearMessage("dataPurchaseMessage");
+});
+$("dataPhone").addEventListener("input",()=>{
+pendingDataIdempotencyKey=null;
+clearMessage("dataPurchaseMessage");
+});
+
+/* SECURE DATA CHECKOUT */
+$("purchaseDataBtn").addEventListener("click",async()=>{
+if(!currentUser){
+message("dataPurchaseMessage","Please sign in before purchasing.");
+return;
+}
+const planId=$("dataPlanSelect").value;
+const phone=$("dataPhone").value.trim();
+const plan=dataPlans.find(p=>p.id===planId);
+
+if(!plan){
+message("dataPurchaseMessage","Please choose an approved data plan.");
+return;
+}
+if(!validPhone(phone)){
+message("dataPurchaseMessage","Enter a valid recipient phone number.");
+return;
+}
+if(planNetwork(plan)!==selectedNetwork){
+message("dataPurchaseMessage","Please select a valid plan for the chosen network.");
+return;
+}
+const amount=Number(plan.price_amount);
+if(!Number.isFinite(amount)||amount<=0){
+message("dataPurchaseMessage","This plan has an invalid price. Please contact support.");
+return;
+}
+
+const confirmed=confirm(
+"CONFIRM DATA PURCHASE\n\n"+
+"Network: "+selectedNetwork+"\n"+
+"Plan: "+plan.name+"\n"+
+"Recipient: "+phone+"\n"+
+"Amount: "+naira(amount)+"\n\n"+
+"This amount will be deducted from your wallet if the checkout succeeds.\n\nContinue?"
+);
+if(!confirmed)return;
+
+if(!pendingDataIdempotencyKey){
+if(!crypto.randomUUID){
+message("dataPurchaseMessage","Your browser does not support secure order references. Please use an updated browser.");
+return;
+}
+pendingDataIdempotencyKey=crypto.randomUUID();
+}
+
+const btn=$("purchaseDataBtn");
+setButton(btn,true,"Purchase data");
+clearMessage("dataPurchaseMessage");
+
+try{
+const {data,error}=await db.rpc("checkout_data_purchase",{
+p_service_id:plan.id,
+p_customer_identifier:phone,
+p_amount:amount,
+p_idempotency_key:pendingDataIdempotencyKey
+});
+
+if(error)throw error;
+if(!data?.success)throw new Error(data?.message||"The purchase could not be submitted.");
+
+pendingDataIdempotencyKey=null;
+
+message(
+"dataPurchaseMessage",
+"Order submitted successfully.\n"+
+"Amount: "+naira(data.amount)+"\n"+
+"Remaining wallet balance: "+naira(data.balance)+"\n"+
+"Order status: "+(data.status||"submitted")+
+"\n\nCheck Transactions for updates.",
+"success"
+);
+
+await Promise.allSettled([refreshWallet(),loadTransactions()]);
+
+}catch(err){
+console.error("Data checkout error:",err);
+message("dataPurchaseMessage",err.message||"Purchase failed. Please check your transaction history before trying again.");
+}finally{
+setButton(btn,false,"Purchase data");
+}
 });
 
 async function loadTransactions(){
 if(!currentUser)return;
 const {data,error}=await db.from("transactions").select("id,service_type,service_name,customer_identifier,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
-if(error){$("transactionHistory").textContent="Unable to load transaction history.";$("recentTransactions").textContent="Unable to load recent transactions.";return}
+if(error){
+$("transactionHistory").textContent="Unable to load transaction history.";
+$("recentTransactions").textContent="Unable to load recent transactions.";
+return;
+}
 $("homeTransactions").textContent=(data||[]).length;
 renderTransactionTable(data||[],"transactionHistory",false);
 renderTransactionTable((data||[]).slice(0,5),"recentTransactions",true);
@@ -642,13 +755,16 @@ tbody.appendChild(tr);
 });
 table.appendChild(tbody);wrap.appendChild(table);box.className="";box.appendChild(wrap);
 }
-$("refreshTransactions").addEventListener("click",loadTransactions);
 
 async function apiManage(action,extra={}){
 const {data,error}=await db.functions.invoke("s2027-api-manage",{body:{action,...extra}});
 if(error)throw error;if(data?.error)throw new Error(data.error);return data;
 }
-function showNewApiKey(key){latestCreatedApiKey=key;$("newApiKeyValue").textContent=key;$("newApiKey").classList.remove("hidden")}
+function showNewApiKey(key){
+latestCreatedApiKey=key;
+$("newApiKeyValue").textContent=key;
+$("newApiKey").classList.remove("hidden");
+}
 async function loadApiWebsites(){
 if(!currentUser)return;
 const box=$("apiWebsiteList");box.className="empty";box.textContent="Loading connected websites...";
@@ -662,7 +778,7 @@ const card=document.createElement("div");card.className="api-website";
 addText(card,"h4",site.website_name);addText(card,"p",site.website_url);
 addText(card,"p","Status: "+site.status);addText(card,"p","API wallet balance: "+naira(site.wallet_balance));
 const actions=document.createElement("div");actions.className="action-row";
-async function actionButton(label,action,style){
+function actionButton(label,action,style){
 const btn=make("button",label,"action "+(style||"secondary"));btn.type="button";
 btn.addEventListener("click",async()=>{
 if(action==="revoke"&&!confirm("Revoke API access for this website?"))return;
@@ -672,9 +788,14 @@ if(action==="rotate_key"){
 const result=await apiManage("rotate_key",{website_id:site.id});
 if(!result.api?.key)throw new Error("No new API key returned.");
 showNewApiKey(result.api.key);alert("Copy and securely save your new API key.");
-}else await apiManage(action,{website_id:site.id});
+}else{
+await apiManage(action,{website_id:site.id});
+}
 await loadApiWebsites();
-}catch(err){alert(err.message||"Action failed.");setButton(btn,false,label)}
+}catch(err){
+alert(err.message||"Action failed.");
+setButton(btn,false,label);
+}
 });
 actions.appendChild(btn);
 }
@@ -683,26 +804,43 @@ else if(site.status==="suspended")actionButton("Reactivate","resume");
 if(site.status!=="revoked")actionButton("Revoke","revoke","danger");
 card.appendChild(actions);box.appendChild(card);
 });
-}catch(err){box.className="empty";box.textContent="Unable to load websites: "+(err.message||"Unknown error")}
+}catch(err){
+box.className="empty";
+box.textContent="Unable to load websites: "+(err.message||"Unknown error");
+}
 }
 $("apiRegisterForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const btn=$("apiRegisterBtn"),name=$("apiWebsiteName").value.trim(),url=$("apiWebsiteUrl").value.trim();
-try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("Enter a valid website URL.")}
-catch{message("apiMessage","Enter a valid website URL.");return}
+try{
+const parsed=new URL(url);
+if(!["https:","http:"].includes(parsed.protocol))throw new Error("Enter a valid website URL.");
+}catch{
+message("apiMessage","Enter a valid website URL.");
+return;
+}
 setButton(btn,true,"Register website");clearMessage("apiMessage");$("newApiKey").classList.add("hidden");
 try{
 const result=await apiManage("register",{website_name:name,website_url:url});
 if(!result.api?.key)throw new Error("Website registered but no API key was returned.");
-showNewApiKey(result.api.key);message("apiMessage","Website registered. Copy and protect your API key.","success");
+showNewApiKey(result.api.key);
+message("apiMessage","Website registered. Copy and protect your API key.","success");
 $("apiRegisterForm").reset();await loadApiWebsites();
-}catch(err){message("apiMessage",err.message||"Registration failed.")}
-finally{setButton(btn,false,"Register website")}
+}catch(err){
+message("apiMessage",err.message||"Registration failed.");
+}finally{
+setButton(btn,false,"Register website");
+}
 });
 $("copyApiKeyBtn").addEventListener("click",async()=>{
 if(!latestCreatedApiKey)return;
-try{await navigator.clipboard.writeText(latestCreatedApiKey);$("copyApiKeyBtn").textContent="Copied!";setTimeout(()=>$("copyApiKeyBtn").textContent="Copy API key",1800)}
-catch{message("apiMessage","Clipboard unavailable. Select and copy the key manually.")}
+try{
+await navigator.clipboard.writeText(latestCreatedApiKey);
+$("copyApiKeyBtn").textContent="Copied!";
+setTimeout(()=>$("copyApiKeyBtn").textContent="Copy API key",1800);
+}catch{
+message("apiMessage","Clipboard unavailable. Select and copy the key manually.");
+}
 });
 $("refreshApiBtn").addEventListener("click",loadApiWebsites);
 
@@ -713,11 +851,18 @@ $("providerResult").classList.remove("hidden");
 $("providerResult").textContent="Contacting secure provider function...";
 try{
 const {data,error}=await db.functions.invoke(name,{body:{}});
-if(error)throw error;if(data?.error)throw new Error(data.error);
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
 $("providerResult").textContent=JSON.stringify(data,null,2);
-if(name==="smeapi-sync-catalogue"){await loadStaging();await loadServices()}
-}catch(err){$("providerResult").textContent="Request failed: "+(err.message||"Unknown error")}
-finally{setButton(button,false,label)}
+if(name==="smeapi-sync-catalogue"){
+await loadStaging();
+await loadServices();
+}
+}catch(err){
+$("providerResult").textContent="Request failed: "+(err.message||"Unknown error");
+}finally{
+setButton(button,false,label);
+}
 }
 $("connectionBtn").addEventListener("click",()=>adminFunction("smeapi-connection-check",$("connectionBtn"),"Test connection"));
 $("syncBtn").addEventListener("click",()=>{
@@ -725,7 +870,6 @@ if(!confirm("Synchronize provider catalogue items for review?"))return;
 adminFunction("smeapi-sync-catalogue",$("syncBtn"),"Sync catalogue");
 });
 
-/* PAYSTACK CONNECTION CHECK */
 $("paystackConnectionBtn").addEventListener("click",async()=>{
 if(!isAdmin)return;
 const btn=$("paystackConnectionBtn");
@@ -747,20 +891,30 @@ setButton(btn,false,"Test Paystack connection");
 
 function populateDryRunPlans(){
 const select=$("dryRunPlan");if(!select)return;
-select.innerHTML="";select.appendChild(make("option","Choose a data plan"));
-dataPlans.forEach(plan=>{const option=make("option",plan.name+" — "+naira(plan.price_amount));option.value=plan.id;select.appendChild(option)});
+select.innerHTML="";
+select.appendChild(make("option","Choose a data plan"));
+dataPlans.forEach(plan=>{
+const option=make("option",plan.name+" — "+naira(plan.price_amount));
+option.value=plan.id;select.appendChild(option);
+});
 }
 async function runDryRun(){
 if(!isAdmin)return;
 const plan=$("dryRunPlan").value,phone=$("dryRunPhone").value.trim();
 if(!plan){alert("Choose a plan.");return}
 if(!validPhone(phone)){alert("Enter a valid phone number.");return}
-const btn=$("dryRunBtn");setButton(btn,true,"Run validation");$("dryRunResult").classList.remove("hidden");
+const btn=$("dryRunBtn");
+setButton(btn,true,"Run validation");
+$("dryRunResult").classList.remove("hidden");
 try{
 const {data,error}=await db.functions.invoke("smeapi-data-dry-run",{body:{catalogue_id:plan,customer_identifier:phone}});
-if(error)throw error;$("dryRunResult").textContent=JSON.stringify(data,null,2);
-}catch(err){$("dryRunResult").textContent=err.message||"Validation failed."}
-finally{setButton(btn,false,"Run validation")}
+if(error)throw error;
+$("dryRunResult").textContent=JSON.stringify(data,null,2);
+}catch(err){
+$("dryRunResult").textContent=err.message||"Validation failed.";
+}finally{
+setButton(btn,false,"Run validation");
+}
 }
 $("dryRunBtn").addEventListener("click",runDryRun);
 
@@ -790,14 +944,22 @@ box.appendChild(card);
 }
 async function reviewItem(item,decision,button){
 if(!isAdmin)return;
-let note=prompt("Enter your review note:");if(note===null)return;
-note=note.trim();if(note.length<5){alert("Enter at least 5 characters.");return}
+let note=prompt("Enter your review note:");
+if(note===null)return;
+note=note.trim();
+if(note.length<5){alert("Enter at least 5 characters.");return}
 setButton(button,true,"Saving...");
 try{
 const {data,error}=await db.functions.invoke("s2027-admin-review-provider-catalogue",{body:{staging_id:item.id,decision,note}});
-if(error)throw error;if(data?.error)throw new Error(data.error);
-alert("Review saved.");await loadStaging();await loadServices();
-}catch(err){alert(err.message||"Review failed.");setButton(button,false,decision==="approve"?"Approve":"Reject")}
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
+alert("Review saved.");
+await loadStaging();
+await loadServices();
+}catch(err){
+alert(err.message||"Review failed.");
+setButton(button,false,decision==="approve"?"Approve":"Reject");
+}
 }
 $("refreshStagingBtn").addEventListener("click",loadStaging);
 
@@ -805,40 +967,60 @@ $("registerForm").addEventListener("submit",async e=>{
 e.preventDefault();clearMessage("authMessage");
 const btn=$("registerBtn");setButton(btn,true,"Create account");
 try{
-const fullName=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;
+const fullName=$("regName").value.trim();
+const phone=$("regPhone").value.trim();
+const email=$("regEmail").value.trim();
+const password=$("regPassword").value;
 if(password.length<8)throw new Error("Password must contain at least 8 characters.");
 const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
 if(error)throw error;
 if(data.session&&data.user)await loadDashboard(data.user);
 else message("authMessage","Registration successful. Complete any required email verification, then sign in.","success");
-}catch(err){message("authMessage",err.message||"Registration failed.")}
-finally{setButton(btn,false,"Create account")}
+}catch(err){
+message("authMessage",err.message||"Registration failed.");
+}finally{
+setButton(btn,false,"Create account");
+}
 });
 
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();clearMessage("authMessage");
 const btn=$("loginBtn");setButton(btn,true,"Sign in");
 try{
-const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
-if(error)throw error;await loadDashboard(data.user);
-}catch(err){message("authMessage",err.message||"Sign in failed.")}
-finally{setButton(btn,false,"Sign in")}
+const {data,error}=await db.auth.signInWithPassword({
+email:$("loginEmail").value.trim(),
+password:$("loginPassword").value
+});
+if(error)throw error;
+await loadDashboard(data.user);
+}catch(err){
+message("authMessage",err.message||"Sign in failed.");
+}finally{
+setButton(btn,false,"Sign in");
+}
 });
 
 async function logout(){
 const btn=$("logoutBtn");btn.disabled=true;
 try{
-const {error}=await db.auth.signOut();if(error)throw error;
+const {error}=await db.auth.signOut();
+if(error)throw error;
 currentUser=null;isAdmin=false;showAuth();showLoginPanel();
-}catch(err){alert(err.message||"Unable to sign out.")}
-finally{btn.disabled=false}
+}catch(err){
+alert(err.message||"Unable to sign out.");
+}finally{
+btn.disabled=false;
+}
 }
 $("logoutBtn").addEventListener("click",logout);
 $("sideLogout").addEventListener("click",logout);
 
 db.auth.onAuthStateChange((event,session)=>{
-if(event==="SIGNED_OUT"){currentUser=null;isAdmin=false;showAuth();showLoginPanel()}
+if(event==="SIGNED_OUT"){
+currentUser=null;isAdmin=false;showAuth();showLoginPanel();
+}
 });
+
 startApp();
 </script>
 </body>
