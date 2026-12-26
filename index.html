@@ -345,6 +345,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 
 <section class="page" id="page-admin">
 <div class="welcome"><h2>Administrator Centre</h2><p>Manage the provider catalogue and platform operations.</p></div>
+
 <div class="panel">
 <span class="admin-label">ADMINISTRATOR</span>
 <h3>SMEAPI provider connection</h3>
@@ -355,6 +356,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </div>
 <div id="providerResult" class="result hidden"></div>
 </div>
+
 <div class="panel">
 <span class="admin-label">PAYMENT PROVIDER</span>
 <h3>Paystack provider connection</h3>
@@ -362,6 +364,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="action-row"><button class="action" id="paystackConnectionBtn">Test Paystack connection</button></div>
 <div id="paystackResult" class="result hidden"></div>
 </div>
+
 <div class="panel">
 <h3>Safe data purchase validator</h3>
 <p>This validates plan details without charging a wallet or contacting the provider.</p>
@@ -370,11 +373,41 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <button class="action" id="dryRunBtn">Run validation</button>
 <div id="dryRunResult" class="result hidden"></div>
 </div>
+
 <div class="panel">
 <div class="panel-head"><h3>Provider catalogue staging</h3><button class="secondary" id="refreshStagingBtn">Refresh</button></div>
 <div id="stagingList" class="empty">Load staged items.</div>
 </div>
-<div class="panel"><h3>Platform security</h3><p>Administrator permissions are checked against the Supabase profiles table. Customer accounts cannot access this section.</p></div>
+
+<!-- NEW: QUEUED FULFILLMENT PANEL -->
+<div class="panel">
+<span class="admin-label">LIVE FULFILLMENT</span>
+<h3>Process queued data purchase</h3>
+<p>This action sends the approved queued order to SMEAPI. The system checks the queue and transaction details before proceeding.</p>
+
+<div class="notice">
+<strong>Order to process</strong><br>
+Network: MTN<br>
+Plan: MTN 110MB Gifting<br>
+Recipient: 07073397607<br>
+Amount: ₦152<br>
+Transaction ID: 1d9bbffc-c7d3-4f8e-8cc0-67c17982cfe0
+</div>
+
+<div class="notice">
+Only proceed if this is the order you intend to deliver. If another active fulfillment job exists, the button will refuse to process.
+</div>
+
+<div class="action-row">
+<button class="action" id="processQueueBtn" type="button">Process this queued order</button>
+</div>
+<div id="fulfillmentResult" class="result hidden" role="status"></div>
+</div>
+
+<div class="panel">
+<h3>Platform security</h3>
+<p>Administrator permissions are checked against the Supabase profiles table. Customer accounts cannot access this section.</p>
+</div>
 </section>
 
 </main>
@@ -962,6 +995,119 @@ setButton(button,false,decision==="approve"?"Approve":"Reject");
 }
 }
 $("refreshStagingBtn").addEventListener("click",loadStaging);
+
+/* ADMIN-ONLY QUEUED ORDER FULFILLMENT */
+$("processQueueBtn").addEventListener("click",async()=>{
+const btn=$("processQueueBtn");
+const result=$("fulfillmentResult");
+
+if(!isAdmin||!currentUser){
+result.classList.remove("hidden");
+result.textContent="Administrator access is required.";
+return;
+}
+
+const expectedTransactionId="1d9bbffc-c7d3-4f8e-8cc0-67c17982cfe0";
+const expectedPhone="07073397607";
+const expectedAmount=152;
+
+const confirmed=confirm(
+"LIVE DATA DELIVERY\n\n"+
+"Network: MTN\n"+
+"Plan: MTN 110MB Gifting\n"+
+"Recipient: "+expectedPhone+"\n"+
+"Amount: ₦"+expectedAmount+"\n"+
+"Transaction: "+expectedTransactionId+"\n\n"+
+"This will contact SMEAPI and attempt to deliver the data.\n"+
+"Continue only if you approve this exact order."
+);
+
+if(!confirmed)return;
+
+setButton(btn,true,"Process this queued order");
+result.classList.remove("hidden");
+result.textContent="Checking the fulfillment queue and verifying the order...";
+
+try{
+/*
+Check all active jobs first. The Edge Function processes the
+oldest queued job, so this page refuses to proceed if another
+active job exists.
+*/
+const {data:jobs,error:jobsError}=await db
+.from("fulfillment_jobs")
+.select("id,transaction_id,status")
+.in("status",["queued","processing","needs_review"])
+.order("queued_at",{ascending:true});
+
+if(jobsError)throw new Error("Could not verify the fulfillment queue: "+jobsError.message);
+
+if(!jobs||jobs.length!==1){
+throw new Error(
+"Safety check stopped processing. There must be exactly one active fulfillment job, and this queue currently has "+(jobs?.length??0)+". No provider request was sent."
+);
+}
+
+const job=jobs[0];
+
+if(job.transaction_id!==expectedTransactionId||job.status!=="queued"){
+throw new Error(
+"The only active job is not the expected queued order. No provider request was sent."
+);
+}
+
+const {data:transaction,error:transactionError}=await db
+.from("transactions")
+.select("id,service_name,customer_identifier,amount,status")
+.eq("id",expectedTransactionId)
+.maybeSingle();
+
+if(transactionError)throw new Error("Could not verify transaction: "+transactionError.message);
+if(!transaction)throw new Error("Expected transaction was not found. No provider request was sent.");
+
+const serviceName=String(transaction.service_name||"").toUpperCase();
+const recipient=String(transaction.customer_identifier||"").replace(/\D/g,"");
+
+if(
+transaction.id!==expectedTransactionId||
+recipient!==expectedPhone||
+Number(transaction.amount)!==expectedAmount||
+transaction.status!=="paid"||
+!serviceName.includes("MTN")||
+!serviceName.includes("110MB")
+){
+throw new Error(
+"Transaction details did not match the approved MTN 110MB order. No provider request was sent."
+);
+}
+
+result.textContent="Order verified. Sending the queued order to SMEAPI...";
+
+const {data,error}=await db.functions.invoke(
+"smeapi-process-fulfillment",
+{body:{}}
+);
+
+if(error)throw error;
+if(data?.error)throw new Error(data.error);
+
+result.textContent=
+"Provider function response:\n"+
+JSON.stringify(data,null,2)+
+"\n\nCheck Transactions and the fulfillment job status to confirm delivery. Do not assume delivery until the provider confirms success.";
+
+await Promise.allSettled([loadTransactions(),refreshWallet()]);
+
+}catch(err){
+console.error("Fulfillment processing error:",err);
+result.textContent=
+"Processing stopped or failed:\n"+
+(err.message||"Unknown error")+
+"\n\nCheck the transaction and fulfillment job status before trying again. Do not click repeatedly, because a provider request may have an uncertain outcome.";
+}finally{
+setButton(btn,false,"Process this queued order");
+}
+});
 
 $("registerForm").addEventListener("submit",async e=>{
 e.preventDefault();clearMessage("authMessage");
