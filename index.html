@@ -1171,3 +1171,2275 @@ startApp();
 </script>
 </body>
 </html>
+
+<footer>
+© 2027 S 2027. All rights reserved.
+<br>
+Powered by SliteHub.
+</footer>
+</div>
+</section>
+
+<script>
+const SUPABASE_URL = "https://dklggiydbhmzhdlpnmey.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BSI8rZ744tG_5q6QOD2E0w_qgD1XYEQ";
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let currentWallet = null;
+let services = [];
+let dataPlans = [];
+let selectedNetwork = "MTN";
+let apiWebsites = [];
+let referralRows = [];
+let giveawayRows = [];
+
+const $ = id => document.getElementById(id);
+
+function money(value) {
+  return "₦" + Number(value || 0).toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function showMessage(id, message, type = "success") {
+  const element = $(id);
+  if (!element) return;
+  element.className = "message " + type;
+  element.textContent = message;
+}
+
+function hideMessage(id) {
+  const element = $(id);
+  if (!element) return;
+  element.className = "message";
+  element.textContent = "";
+}
+
+function showResult(id, value) {
+  const element = $(id);
+  if (!element) return;
+  element.classList.remove("hidden");
+  element.textContent =
+    typeof value === "string" ? value : JSON.stringify(value, null, 2);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function validPhone(value) {
+  return /^(0[789][01][0-9]{8}|234[789][01][0-9]{8}|\+234[789][01][0-9]{8})$/.test(
+    String(value || "").replace(/\s+/g, "")
+  );
+}
+
+function formatDate(value) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not available" :
+    date.toLocaleString("en-NG");
+}
+
+async function copyText(value, messageId, successText) {
+  try {
+    await navigator.clipboard.writeText(value);
+    if (messageId) showMessage(messageId, successText || "Copied successfully.");
+  } catch {
+    if (messageId) showMessage(messageId, "Copy failed. Please copy it manually.", "error");
+  }
+}
+
+function setLoading(button, loading, text) {
+  if (!button) return;
+  button.disabled = loading;
+  if (loading) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = text || "Please wait...";
+  } else if (button.dataset.originalText) {
+    button.textContent = button.dataset.originalText;
+  }
+}
+
+function showAuthMessage(message, type = "error") {
+  showMessage("authMessage", message, type);
+}
+
+function openPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.toggle("active", section.id === "page-" + page);
+  });
+
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const titles = {
+    home: "Dashboard",
+    wallet: "My Wallet",
+    airtime: "Airtime",
+    data: "Buy Data",
+    services: "Other Services",
+    history: "Transactions",
+    giveaways: "Giveaways",
+    developer: "Developer Centre",
+    referrals: "Referrals",
+    support: "Support",
+    settings: "Settings",
+    admin: "Admin Centre"
+  };
+
+  $("pageTitle").textContent = titles[page] || "S 2027";
+  $("sidebar").classList.remove("open");
+
+  if (page === "wallet") loadWallet();
+  if (page === "data") loadDataPlans();
+  if (page === "services") renderServices();
+  if (page === "history") loadTransactions();
+  if (page === "developer") loadApiWebsites();
+  if (page === "referrals") loadReferrals();
+  if (page === "giveaways") loadGiveaways();
+  if (page === "admin") loadStaging();
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => openPage(button.dataset.page));
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => openPage(button.dataset.go));
+});
+
+$("menuToggle").addEventListener("click", () => {
+  $("sidebar").classList.toggle("open");
+});
+
+$("showLogin").addEventListener("click", () => {
+  $("registerPanel").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  hideMessage("authMessage");
+});
+
+$("showRegister").addEventListener("click", () => {
+  $("loginPanel").classList.add("hidden");
+  $("registerPanel").classList.remove("hidden");
+  hideMessage("authMessage");
+});
+
+function getReferralFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("ref") || sessionStorage.getItem("s2027_referral_code") || "";
+}
+
+const referralFromURL = getReferralFromURL();
+if (referralFromURL) {
+  $("regReferralCode").value = referralFromURL;
+  sessionStorage.setItem("s2027_referral_code", referralFromURL);
+}
+
+$("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("registerBtn");
+  setLoading(button, true, "Creating account...");
+  hideMessage("authMessage");
+
+  const fullName = $("regName").value.trim();
+  const phone = $("regPhone").value.trim();
+  const email = $("regEmail").value.trim();
+  const password = $("regPassword").value;
+  const referralCode = $("regReferralCode").value.trim();
+
+  if (!validPhone(phone)) {
+    showAuthMessage("Enter a valid Nigerian phone number.");
+    setLoading(button, false);
+    return;
+  }
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (referralCode) {
+      sessionStorage.setItem("s2027_referral_code", referralCode);
+    }
+
+    if (data.session) {
+      currentUser = data.user;
+      await loadAccount();
+      showAuthMessage("Your account has been created successfully.", "success");
+    } else {
+      showAuthMessage(
+        "Account created. Check your email to confirm your account before signing in.",
+        "success"
+      );
+      $("registerForm").reset();
+    }
+  } catch (error) {
+    showAuthMessage(error.message || "Registration failed.");
+  } finally {
+    setLoading(button, false);
+  }
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginBtn");
+  setLoading(button, true, "Signing in...");
+  hideMessage("authMessage");
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginPassword").value
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+    await loadAccount();
+  } catch (error) {
+    showAuthMessage(error.message || "Sign in failed.");
+  } finally {
+    setLoading(button, false);
+  }
+});
+
+async function loadAccount() {
+  if (!currentUser) return;
+
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("id,full_name,phone,account_role,referral_code")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) console.error("Profile error:", error);
+
+  currentProfile = profile || {};
+  const name = currentProfile.full_name ||
+    currentUser.user_metadata?.full_name || "User";
+
+  $("userName").textContent = name;
+  $("avatar").textContent = name.charAt(0).toUpperCase();
+  $("settingsName").value = name;
+  $("settingsEmail").value = currentUser.email || "";
+  $("settingsPhone").value = currentProfile.phone || "";
+  $("settingsRole").value = currentProfile.account_role || "customer";
+
+  const role = String(currentProfile.account_role || "").toLowerCase();
+  $("adminNavigation").classList.toggle("hidden", role !== "admin");
+  $("homeStatus").textContent = "Active";
+
+  $("apiBaseUrl").textContent = SUPABASE_URL;
+
+  await applyPendingReferral();
+  await Promise.allSettled([
+    loadWallet(),
+    loadServices(),
+    loadTransactions(),
+    loadApiWebsites(),
+    loadReferrals(),
+    loadGiveaways()
+  ]);
+
+  openPage("home");
+}
+
+async function applyPendingReferral() {
+  const code = sessionStorage.getItem("s2027_referral_code");
+  if (!code || !currentUser) return;
+
+  try {
+    const { data, error } = await db.rpc("apply_referral_code", {
+      p_code: code
+    });
+
+    if (error) throw error;
+
+    sessionStorage.removeItem("s2027_referral_code");
+    console.log("Referral application result:", data);
+  } catch (error) {
+    console.warn("Referral application:", error.message);
+  }
+}
+
+async function signOut() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  $("app").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("registerPanel").classList.add("hidden");
+}
+
+$("logoutBtn").addEventListener("click", signOut);
+$("sideLogout").addEventListener("click", signOut);
+
+async function loadWallet() {
+  if (!currentUser) return;
+
+  try {
+    const { data, error } = await db
+      .from("wallets")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    currentWallet = data;
+    const balance = Number(data?.balance || 0);
+
+    $("walletBalance").textContent = money(balance);
+    $("homeBalance").textContent = money(balance);
+    $("walletStatus").textContent = "Wallet status: " +
+      (data?.status || "Active");
+    $("walletAccountStatus").textContent = "Status: " +
+      (data?.status || "Active");
+
+    await loadDepositHistory();
+    await loadWalletLedger();
+  } catch (error) {
+    $("walletStatus").textContent = "Wallet information unavailable.";
+    console.error("Wallet error:", error);
+  }
+}
+
+$("refreshWallet").addEventListener("click", loadWallet);
+$("refreshDeposits").addEventListener("click", loadDepositHistory);
+
+$("showDeposit").addEventListener("click", () => {
+  $("depositPanel").classList.toggle("hidden");
+});
+
+$("depositForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const amount = Number($("depositAmount").value);
+  const button = $("depositBtn");
+
+  if (!Number.isInteger(amount) || amount < 100 || amount > 1000000) {
+    showMessage("depositMessage", "Enter an amount between ₦100 and ₦1,000,000.", "error");
+    return;
+  }
+
+  setLoading(button, true, "Preparing payment...");
+  hideMessage("depositMessage");
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "wallet-deposit-initialize",
+      {
+        body: {
+          amount,
+          callback_url: window.location.origin + window.location.pathname
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    const paymentUrl = data?.authorization_url ||
+      data?.data?.authorization_url;
+
+    if (!paymentUrl) {
+      throw new Error("Payment link was not returned by the server.");
+    }
+
+    window.location.href = paymentUrl;
+  } catch (error) {
+    showMessage("depositMessage", error.message || "Unable to initialize payment.", "error");
+  } finally {
+    setLoading(button, false);
+  }
+});
+
+async function loadDepositHistory() {
+  if (!currentUser) return;
+
+  const container = $("depositHistory");
+  container.textContent = "Loading funding records...";
+
+  try {
+    const { data, error } = await db
+      .from("wallet_deposits")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    if (!data?.length) {
+      container.className = "empty";
+      container.textContent = "No wallet funding records yet.";
+      return;
+    }
+
+    container.className = "table-wrap";
+    container.innerHTML = `
+      <table>
+        <thead><tr><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          ${data.map(row => `
+            <tr>
+              <td><strong>${money(row.amount)}</strong></td>
+              <td>${escapeHTML(row.status || "pending")}</td>
+              <td>${escapeHTML(formatDate(row.created_at))}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  } catch (error) {
+    container.className = "empty";
+    container.textContent = "Funding history unavailable: " + error.message;
+  }
+}
+
+async function loadWalletLedger() {
+  if (!currentUser) return;
+
+  const container = $("walletLedger");
+  container.textContent = "Loading wallet activity...";
+
+  try {
+    const { data, error } = await db
+      .from("wallet_ledger")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (error) throw error;
+
+    if (!data?.length) {
+      container.className = "empty";
+      container.textContent = "No wallet activity found.";
+      return;
+    }
+
+    container.className = "table-wrap";
+    container.innerHTML = `
+      <table>
+        <thead><tr><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody>
+          ${data.map(row => `
+            <tr>
+              <td>${escapeHTML(row.description || row.transaction_type || "Wallet activity")}</td>
+              <td>${money(row.amount)}</td>
+              <td>${escapeHTML(formatDate(row.created_at))}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  } catch (error) {
+    container.className = "empty";
+    container.textContent = "Wallet activity unavailable: " + error.message;
+  }
+}
+</script>
+</body>
+</html>
+// =====================================
+// PART 3: SERVICES, AIRTIME, DATA & HISTORY
+// =====================================
+
+const NIGERIAN_PHONE_REGEX =
+  /^(0[789][01][0-9]{8}|234[789][01][0-9]{8}|\+234[789][01][0-9]{8})$/;
+
+function validNigerianPhone(phone) {
+  return NIGERIAN_PHONE_REGEX.test(String(phone || "").replace(/\s/g, ""));
+}
+
+function money(value) {
+  return "₦" + Number(value || 0).toLocaleString("en-NG");
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function showMessage(message, type = "info") {
+  const target =
+    document.getElementById("appMessage") ||
+    document.getElementById("message");
+
+  if (target) {
+    target.textContent = message;
+    target.className = "message " + type;
+    target.style.display = "block";
+  } else {
+    alert(message);
+  }
+}
+
+// -------------------------------------
+// SERVICE CATALOGUE
+// -------------------------------------
+
+let serviceCatalogue = [];
+
+async function loadServices() {
+  try {
+    const { data, error } = await db
+      .from("service_catalog")
+      .select("*")
+      .eq("is_active", true)
+      .order("service_type");
+
+    if (error) throw error;
+
+    serviceCatalogue = data || [];
+
+    renderServices();
+    renderAirtimeNetworks();
+    renderDataNetworks();
+
+  } catch (error) {
+    console.error("Service catalogue error:", error);
+    showMessage("Unable to load services. Please refresh and try again.", "error");
+  }
+}
+
+function renderServices() {
+  const container =
+    document.getElementById("servicesList") ||
+    document.getElementById("otherServicesList");
+
+  if (!container) return;
+
+  const services = serviceCatalogue.filter(
+    item => item.service_type !== "airtime" &&
+            item.service_type !== "data"
+  );
+
+  if (!services.length) {
+    container.innerHTML = "<p>No additional services are available right now.</p>";
+    return;
+  }
+
+  container.innerHTML = services.map(service => `
+    <div class="service-card">
+      <h3>${safeText(service.name || service.service_name || "Service")}</h3>
+      <p>${safeText(service.description || "")}</p>
+      <p>${safeText(service.service_type || "")}</p>
+    </div>
+  `).join("");
+}
+
+// -------------------------------------
+// NETWORK IDENTIFICATION
+// -------------------------------------
+
+function getNetworkId(service) {
+  const metadata = service.provider_metadata || {};
+  const suppliedId = Number(metadata.network_id);
+
+  if ([1, 2, 3, 4].includes(suppliedId)) return suppliedId;
+
+  const name = String(
+    metadata.network ||
+    metadata.network_name ||
+    service.network ||
+    service.name ||
+    ""
+  ).toUpperCase();
+
+  if (name.includes("MTN")) return 1;
+  if (name.includes("GLO")) return 2;
+  if (name.includes("9MOBILE") || name.includes("9 MOBILE")) return 3;
+  if (name.includes("AIRTEL")) return 4;
+
+  return null;
+}
+
+function renderAirtimeNetworks() {
+  const select = document.getElementById("airtimeNetwork");
+  if (!select) return;
+
+  const networks = serviceCatalogue.filter(
+    service => service.service_type === "airtime"
+  );
+
+  select.innerHTML = '<option value="">Select network</option>';
+
+  networks.forEach(service => {
+    const networkId = getNetworkId(service);
+    if (!networkId) return;
+
+    const option = document.createElement("option");
+    option.value = service.id;
+    option.textContent =
+      ["", "MTN", "GLO", "9MOBILE", "AIRTEL"][networkId];
+
+    select.appendChild(option);
+  });
+}
+
+function renderDataNetworks() {
+  const select = document.getElementById("dataNetwork");
+  if (!select) return;
+
+  const networks = serviceCatalogue.filter(
+    service => service.service_type === "data"
+  );
+
+  select.innerHTML = '<option value="">Select network</option>';
+
+  networks.forEach(service => {
+    const networkId = getNetworkId(service);
+    if (!networkId) return;
+
+    const option = document.createElement("option");
+    option.value = networkId;
+    option.textContent =
+      ["", "MTN", "GLO", "9MOBILE", "AIRTEL"][networkId];
+
+    select.appendChild(option);
+  });
+
+  select.addEventListener("change", loadDataPlans);
+}
+
+// -------------------------------------
+// AIRTIME PURCHASE
+// Exact face value — no customer markup
+// -------------------------------------
+
+async function purchaseAirtime() {
+  if (!currentUser) {
+    showMessage("Please log in before buying airtime.", "error");
+    return;
+  }
+
+  const serviceId = document.getElementById("airtimeNetwork")?.value;
+  const phone = document.getElementById("airtimePhone")?.value.trim();
+  const amount = Number(document.getElementById("airtimeAmount")?.value);
+
+  if (!serviceId) {
+    showMessage("Please select a network.", "error");
+    return;
+  }
+
+  if (!validNigerianPhone(phone)) {
+    showMessage("Enter a valid Nigerian phone number.", "error");
+    return;
+  }
+
+  if (!Number.isInteger(amount) || amount < 50 || amount > 100000) {
+    showMessage("Airtime amount must be between ₦50 and ₦100,000.", "error");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Confirm airtime purchase\n\nPhone: ${phone}\nAmount: ${money(amount)}\n\nYou will pay exactly ${money(amount)}.`
+  );
+
+  if (!confirmed) return;
+
+  const button = document.getElementById("buyAirtimeBtn");
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await db.rpc(
+      "checkout_airtime_purchase",
+      {
+        p_service_id: serviceId,
+        p_customer_identifier: phone,
+        p_amount: amount,
+        p_idempotency_key: crypto.randomUUID()
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      data?.message || "Your airtime request has been submitted.",
+      "success"
+    );
+
+    await loadWallet();
+    await loadTransactions();
+
+  } catch (error) {
+    console.error("Airtime purchase error:", error);
+    showMessage(
+      error.message || "Airtime purchase could not be completed.",
+      "error"
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// DATA PLANS
+// -------------------------------------
+
+let availableDataPlans = [];
+
+async function loadDataPlans() {
+  const networkSelect = document.getElementById("dataNetwork");
+  const planSelect = document.getElementById("dataPlan");
+
+  if (!networkSelect || !planSelect) return;
+
+  const networkId = Number(networkSelect.value);
+
+  planSelect.innerHTML = '<option value="">Loading plans...</option>';
+
+  if (!networkId) {
+    planSelect.innerHTML = '<option value="">Select a network first</option>';
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from("service_catalog")
+      .select("*")
+      .eq("service_type", "data")
+      .eq("is_active", true);
+
+    if (error) throw error;
+
+    availableDataPlans = (data || []).filter(
+      plan => getNetworkId(plan) === networkId
+    );
+
+    planSelect.innerHTML = '<option value="">Select data plan</option>';
+
+    availableDataPlans.forEach(plan => {
+      const option = document.createElement("option");
+      option.value = plan.id;
+
+      const planName =
+        plan.name ||
+        plan.plan_name ||
+        plan.description ||
+        "Data plan";
+
+      const price =
+        plan.customer_price ??
+        plan.price ??
+        plan.amount;
+
+      option.textContent =
+        `${planName}${price != null ? " — " + money(price) : ""}`;
+
+      planSelect.appendChild(option);
+    });
+
+    if (!availableDataPlans.length) {
+      planSelect.innerHTML =
+        '<option value="">No plans available for this network</option>';
+    }
+
+  } catch (error) {
+    console.error("Data plans error:", error);
+    planSelect.innerHTML = '<option value="">Unable to load plans</option>';
+    showMessage("Could not load data plans.", "error");
+  }
+}
+
+// -------------------------------------
+// DATA PURCHASE
+// Uses secure server-side checkout RPC
+// -------------------------------------
+
+async function purchaseData() {
+  if (!currentUser) {
+    showMessage("Please log in before buying data.", "error");
+    return;
+  }
+
+  const planId = document.getElementById("dataPlan")?.value;
+  const phone = document.getElementById("dataPhone")?.value.trim();
+
+  if (!planId) {
+    showMessage("Please select a data plan.", "error");
+    return;
+  }
+
+  if (!validNigerianPhone(phone)) {
+    showMessage("Enter a valid Nigerian phone number.", "error");
+    return;
+  }
+
+  const selectedPlan = availableDataPlans.find(
+    plan => String(plan.id) === String(planId)
+  );
+
+  const planName =
+    selectedPlan?.name ||
+    selectedPlan?.plan_name ||
+    selectedPlan?.description ||
+    "Selected data plan";
+
+  if (!confirm(
+    `Confirm data purchase\n\nPlan: ${planName}\nPhone: ${phone}\n\nContinue?`
+  )) return;
+
+  const button = document.getElementById("buyDataBtn");
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await db.rpc(
+      "checkout_data_purchase",
+      {
+        p_service_id: planId,
+        p_customer_identifier: phone,
+        p_idempotency_key: crypto.randomUUID()
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      data?.message || "Your data purchase request has been submitted.",
+      "success"
+    );
+
+    await loadWallet();
+    await loadTransactions();
+
+  } catch (error) {
+    console.error("Data purchase error:", error);
+    showMessage(
+      error.message || "Data purchase could not be completed.",
+      "error"
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// TRANSACTION HISTORY
+// -------------------------------------
+
+async function loadTransactions() {
+  if (!currentUser) return;
+
+  const container =
+    document.getElementById("transactionsList") ||
+    document.getElementById("transactionHistory");
+
+  if (!container) return;
+
+  try {
+    const { data, error } = await db
+      .from("transactions")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      container.innerHTML = "<p>No transactions yet.</p>";
+      return;
+    }
+
+    container.innerHTML = data.map(transaction => {
+      const amount = Number(
+        transaction.amount ??
+        transaction.customer_amount ??
+        0
+      );
+
+      const status = String(transaction.status || "pending");
+
+      return `
+        <div class="transaction-item">
+          <div>
+            <strong>${safeText(
+              transaction.description ||
+              transaction.transaction_type ||
+              transaction.type ||
+              "Transaction"
+            )}</strong>
+            <small>${safeText(
+              new Date(transaction.created_at).toLocaleString()
+            )}</small>
+          </div>
+          <div>
+            <strong>${money(amount)}</strong>
+            <small>${safeText(status)}</small>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Transaction history error:", error);
+    container.innerHTML = "<p>Unable to load transaction history.</p>";
+  }
+}
+
+// -------------------------------------
+// BUTTON CONNECTIONS
+// -------------------------------------
+
+document.getElementById("buyAirtimeBtn")
+  ?.addEventListener("click", purchaseAirtime);
+
+document.getElementById("buyDataBtn")
+  ?.addEventListener("click", purchaseData);
+
+// Initial catalogue load
+loadServices();
+    // =====================================
+// PART 4: REFERRALS & GIVEAWAYS
+// =====================================
+
+// -------------------------------------
+// REFERRAL CODE FROM URL
+// -------------------------------------
+
+function getReferralCodeFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("ref") || "";
+}
+
+function prepareReferralCode() {
+  const code = getReferralCodeFromURL();
+  const input = document.getElementById("registerReferralCode");
+
+  if (code && input) {
+    input.value = code.trim().toUpperCase();
+  }
+
+  if (code) {
+    try {
+      sessionStorage.setItem("s2027_referral_code", code.trim().toUpperCase());
+    } catch (error) {
+      console.warn("Referral code could not be saved:", error);
+    }
+  }
+}
+
+prepareReferralCode();
+
+// -------------------------------------
+// APPLY REFERRAL AFTER LOGIN
+// -------------------------------------
+
+async function applyPendingReferralCode() {
+  if (!currentUser) return;
+
+  let code = getReferralCodeFromURL();
+
+  if (!code) {
+    try {
+      code = sessionStorage.getItem("s2027_referral_code") || "";
+    } catch (error) {
+      code = "";
+    }
+  }
+
+  code = code.trim().toUpperCase();
+
+  if (!code) return;
+
+  try {
+    const { data, error } = await db.rpc(
+      "apply_referral_code",
+      { p_code: code }
+    );
+
+    if (error) throw error;
+
+    try {
+      sessionStorage.removeItem("s2027_referral_code");
+    } catch (error) {}
+
+    showMessage(
+      data?.message || "Referral code applied successfully.",
+      "success"
+    );
+
+    await loadReferrals();
+
+  } catch (error) {
+    console.error("Referral application:", error);
+    showMessage(
+      error.message || "Referral code could not be applied. Your account is still active.",
+      "error"
+    );
+  }
+}
+
+// -------------------------------------
+// REFERRAL DASHBOARD
+// -------------------------------------
+
+async function loadReferrals() {
+  if (!currentUser) return;
+
+  const codeElement = document.getElementById("myReferralCode");
+  const linkElement = document.getElementById("myReferralLink");
+  const countElement = document.getElementById("referralCount");
+  const rewardElement = document.getElementById("referralRewards");
+  const listElement = document.getElementById("referralList");
+
+  try {
+    const { data: profile, error: profileError } = await db
+      .from("profiles")
+      .select("referral_code")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    const code = profile?.referral_code || "";
+
+    if (codeElement) codeElement.textContent = code || "Not assigned";
+
+    const referralLink = code
+      ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(code)}`
+      : "";
+
+    if (linkElement) linkElement.textContent = referralLink;
+
+    const { data: referrals, error } = await db
+      .from("referrals")
+      .select("*")
+      .eq("referrer_user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const rows = referrals || [];
+    const rewarded = rows.filter(row => row.status === "rewarded");
+
+    if (countElement) countElement.textContent = rows.length;
+
+    if (rewardElement) {
+      const total = rewarded.reduce(
+        (sum, row) => sum + Number(row.reward_amount || 50),
+        0
+      );
+
+      rewardElement.textContent = money(total);
+    }
+
+    if (listElement) {
+      if (!rows.length) {
+        listElement.innerHTML = "<p>You have not referred anyone yet.</p>";
+      } else {
+        listElement.innerHTML = rows.map(row => `
+          <div class="referral-item">
+            <strong>${safeText(row.referral_code || "Referral")}</strong>
+            <span>${safeText(row.status || "pending")}</span>
+            <small>${new Date(row.created_at).toLocaleDateString()}</small>
+          </div>
+        `).join("");
+      }
+    }
+
+  } catch (error) {
+    console.error("Referral loading error:", error);
+    showMessage("Unable to load referral information.", "error");
+  }
+}
+
+async function copyReferralCode() {
+  const code = document.getElementById("myReferralCode")?.textContent;
+
+  if (!code || code === "Not assigned") {
+    showMessage("Your referral code is not available yet.", "error");
+    return;
+  }
+
+  await navigator.clipboard.writeText(code);
+  showMessage("Referral code copied.", "success");
+}
+
+async function copyReferralLink() {
+  const link = document.getElementById("myReferralLink")?.textContent;
+
+  if (!link) {
+    showMessage("Your referral link is not available yet.", "error");
+    return;
+  }
+
+  await navigator.clipboard.writeText(link);
+  showMessage("Referral link copied.", "success");
+}
+
+// -------------------------------------
+// GIVEAWAY DATA
+// -------------------------------------
+
+let availableGiveaways = [];
+let myCreatedGiveaways = [];
+let myGiveawayEntries = [];
+
+function giveawayDate(date) {
+  if (!date) return "Date unavailable";
+
+  return new Date(date).toLocaleString();
+}
+
+function giveawayIsOpen(giveaway) {
+  return giveaway.status === "open" &&
+    new Date(giveaway.ends_at).getTime() > Date.now();
+}
+
+// -------------------------------------
+// LOAD PUBLIC GIVEAWAYS
+// -------------------------------------
+
+async function loadGiveaways() {
+  const container = document.getElementById("giveawaysList");
+  if (!container) return;
+
+  try {
+    const { data, error } = await db.rpc("list_user_giveaways");
+
+    if (error) throw error;
+
+    availableGiveaways = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.giveaways)
+        ? data.giveaways
+        : [];
+
+    renderGiveaways();
+
+  } catch (error) {
+    console.error("Giveaway loading error:", error);
+    container.innerHTML = "<p>Unable to load giveaways.</p>";
+  }
+}
+
+function renderGiveaways() {
+  const container = document.getElementById("giveawaysList");
+  if (!container) return;
+
+  if (!availableGiveaways.length) {
+    container.innerHTML = "<p>No giveaways are available right now.</p>";
+    return;
+  }
+
+  container.innerHTML = availableGiveaways.map(giveaway => {
+    const isOwner = giveaway.creator_id === currentUser?.id;
+    const isOpen = giveawayIsOpen(giveaway);
+
+    const winners = Array.isArray(giveaway.winners)
+      ? giveaway.winners
+      : [];
+
+    return `
+      <div class="giveaway-card">
+        <h3>${safeText(giveaway.title)}</h3>
+        <p><strong>Prize:</strong> ${safeText(giveaway.prize_description)}</p>
+        <p>${safeText(giveaway.description || "")}</p>
+        <p><strong>Created by:</strong> ${safeText(giveaway.creator_name || "User")}</p>
+        <p><strong>Winners:</strong> ${Number(giveaway.winner_count || 1)}</p>
+        <p><strong>Entries:</strong> ${Number(giveaway.entry_count || 0)}</p>
+        <p><strong>Ends:</strong> ${giveawayDate(giveaway.ends_at)}</p>
+        <p><strong>Status:</strong> ${safeText(giveaway.status || "unknown")}</p>
+
+        ${
+          isOpen && !isOwner
+            ? `<button type="button" onclick="joinGiveaway('${safeText(giveaway.id)}')">Join Giveaway</button>`
+            : isOwner
+              ? "<p>You created this giveaway.</p>"
+              : "<p>Entry is closed.</p>"
+        }
+
+        ${
+          winners.length
+            ? `<div><strong>Winners:</strong>${winners.map(winner =>
+                `<p>${safeText(winner.display_name || winner.name || "Winner")}</p>`
+              ).join("")}</div>`
+            : ""
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+// -------------------------------------
+// CREATE GIVEAWAY
+// -------------------------------------
+
+async function createGiveaway() {
+  if (!currentUser) {
+    showMessage("Please log in first.", "error");
+    return;
+  }
+
+  const title = document.getElementById("giveawayTitle")?.value.trim();
+  const prize = document.getElementById("giveawayPrize")?.value.trim();
+  const description =
+    document.getElementById("giveawayDescription")?.value.trim() || "";
+
+  const winnerCount = Number(
+    document.getElementById("giveawayWinnerCount")?.value
+  );
+
+  const endsAtValue = document.getElementById("giveawayEndsAt")?.value;
+  const endsAt = new Date(endsAtValue);
+  const now = Date.now();
+  const duration = endsAt.getTime() - now;
+
+  if (!title || title.length < 4 || title.length > 100) {
+    showMessage("Title must be between 4 and 100 characters.", "error");
+    return;
+  }
+
+  if (!prize || prize.length < 3 || prize.length > 500) {
+    showMessage("Prize description must be between 3 and 500 characters.", "error");
+    return;
+  }
+
+  if (description.length > 2000) {
+    showMessage("Description must not exceed 2,000 characters.", "error");
+    return;
+  }
+
+  if (!Number.isInteger(winnerCount) || winnerCount < 1 || winnerCount > 20) {
+    showMessage("Winner count must be between 1 and 20.", "error");
+    return;
+  }
+
+  if (
+    !endsAtValue ||
+    Number.isNaN(endsAt.getTime()) ||
+    duration < 5 * 60 * 1000 ||
+    duration > 90 * 24 * 60 * 60 * 1000
+  ) {
+    showMessage("Choose an end date at least 5 minutes from now and within 90 days.", "error");
+    return;
+  }
+
+  if (!confirm("Create this giveaway? You will be responsible for providing the prize to the winner(s).")) {
+    return;
+  }
+
+  const button = document.getElementById("createGiveawayBtn");
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await db.rpc(
+      "create_user_giveaway",
+      {
+        p_title: title,
+        p_prize_description: prize,
+        p_description: description,
+        p_winner_count: winnerCount,
+        p_ends_at: endsAt.toISOString()
+      }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      data?.message || "Giveaway created successfully.",
+      "success"
+    );
+
+    await loadGiveaways();
+    await loadMyGiveaways();
+
+  } catch (error) {
+    console.error("Create giveaway error:", error);
+    showMessage(error.message || "Unable to create giveaway.", "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// JOIN GIVEAWAY
+// -------------------------------------
+
+async function joinGiveaway(giveawayId) {
+  if (!currentUser) {
+    showMessage("Please log in to join a giveaway.", "error");
+    return;
+  }
+
+  const giveaway = availableGiveaways.find(
+    item => String(item.id) === String(giveawayId)
+  );
+
+  if (!giveaway) {
+    showMessage("Giveaway could not be found. Refresh and try again.", "error");
+    return;
+  }
+
+  if (giveaway.creator_id === currentUser.id) {
+    showMessage("You cannot join your own giveaway.", "error");
+    return;
+  }
+
+  if (!giveawayIsOpen(giveaway)) {
+    showMessage("This giveaway is closed.", "error");
+    return;
+  }
+
+  if (!confirm(`Join "${giveaway.title}"?`)) return;
+
+  try {
+    const { data, error } = await db.rpc(
+      "join_user_giveaway",
+      { p_giveaway_id: giveawayId }
+    );
+
+    if (error) throw error;
+
+    showMessage(
+      data?.message || "You have joined the giveaway.",
+      "success"
+    );
+
+    await loadGiveaways();
+    await loadMyGiveawayEntries();
+
+  } catch (error) {
+    console.error("Join giveaway error:", error);
+    showMessage(error.message || "Unable to join giveaway.", "error");
+  }
+}
+
+// -------------------------------------
+// MY CREATED GIVEAWAYS
+// -------------------------------------
+
+async function loadMyGiveaways() {
+  if (!currentUser) return;
+
+  const container = document.getElementById("myCreatedGiveaways");
+  if (!container) return;
+
+  try {
+    const { data, error } = await db.rpc("my_user_giveaways");
+
+    if (error) throw error;
+
+    myCreatedGiveaways = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.giveaways)
+        ? data.giveaways
+        : [];
+
+    if (!myCreatedGiveaways.length) {
+      container.innerHTML = "<p>You have not created any giveaways.</p>";
+      return;
+    }
+
+    container.innerHTML = myCreatedGiveaways.map(giveaway => `
+      <div class="giveaway-card">
+        <h3>${safeText(giveaway.title)}</h3>
+        <p><strong>Prize:</strong> ${safeText(giveaway.prize_description)}</p>
+        <p><strong>Entries:</strong> ${Number(giveaway.entry_count || 0)}</p>
+        <p><strong>Status:</strong> ${safeText(giveaway.status || "unknown")}</p>
+        <p><strong>Ends:</strong> ${giveawayDate(giveaway.ends_at)}</p>
+
+        <h4>Entrants</h4>
+        ${
+          giveaway.entrants?.length
+            ? giveaway.entrants.map(person =>
+                `<p>${safeText(person.name || "Participant")} — ${giveawayDate(person.entered_at)}</p>`
+              ).join("")
+            : "<p>No entrants yet.</p>"
+        }
+
+        <h4>Winners</h4>
+        ${
+          giveaway.winners?.length
+            ? giveaway.winners.map(person =>
+                `<p>${safeText(person.name || "Winner")} — ${giveawayDate(person.selected_at)}</p>`
+              ).join("")
+            : "<p>Winners have not been selected yet.</p>"
+        }
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("My giveaways error:", error);
+    container.innerHTML = "<p>Unable to load your giveaways.</p>";
+  }
+}
+
+// -------------------------------------
+// MY GIVEAWAY ENTRIES
+// -------------------------------------
+
+async function loadMyGiveawayEntries() {
+  if (!currentUser) return;
+
+  const container = document.getElementById("myGiveawayEntries");
+  if (!container) return;
+
+  try {
+    const { data, error } = await db.rpc("my_user_giveaway_entries");
+
+    if (error) throw error;
+
+    myGiveawayEntries = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.entries)
+        ? data.entries
+        : [];
+
+    if (!myGiveawayEntries.length) {
+      container.innerHTML = "<p>You have not joined any giveaways yet.</p>";
+      return;
+    }
+
+    container.innerHTML = myGiveawayEntries.map(entry => `
+      <div class="giveaway-entry">
+        <strong>${safeText(entry.title)}</strong>
+        <p>Prize: ${safeText(entry.prize_description)}</p>
+        <p>Created by: ${safeText(entry.creator_name || "User")}</p>
+        <p>Ends: ${giveawayDate(entry.ends_at)}</p>
+        <p>Status: ${safeText(entry.status || "unknown")}</p>
+        <p>${entry.is_winner ? "Congratulations — you are listed as a winner." : "Entry recorded."}</p>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("My giveaway entries error:", error);
+    container.innerHTML = "<p>Unable to load your giveaway entries.</p>";
+  }
+}
+
+// -------------------------------------
+// GIVEAWAY BUTTONS
+// -------------------------------------
+
+document.getElementById("createGiveawayBtn")
+  ?.addEventListener("click", createGiveaway);
+
+// -------------------------------------
+// REFERRAL BUTTONS
+// -------------------------------------
+
+document.getElementById("copyReferralCodeBtn")
+  ?.addEventListener("click", copyReferralCode);
+
+document.getElementById("copyReferralLinkBtn")
+  ?.addEventListener("click", copyReferralLink);
+
+      // =====================================
+// PART 5: DEVELOPER CENTRE & API MANAGEMENT
+// =====================================
+
+let developerApiKeys = [];
+
+// -------------------------------------
+// CALL DEVELOPER API MANAGEMENT FUNCTION
+// -------------------------------------
+
+async function manageDeveloperApi(action, extra = {}) {
+  if (!currentUser) {
+    throw new Error("Please log in first.");
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "s2027-api-manage",
+    {
+      body: {
+        action,
+        ...extra
+      }
+    }
+  );
+
+  if (error) throw error;
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+
+// -------------------------------------
+// LOAD API KEYS
+// -------------------------------------
+
+async function loadDeveloperKeys() {
+  const container = document.getElementById("developerKeysList");
+  if (!container) return;
+
+  if (!currentUser) {
+    container.innerHTML = "<p>Please log in to manage your API keys.</p>";
+    return;
+  }
+
+  container.innerHTML = "<p>Loading API keys...</p>";
+
+  try {
+    const result = await manageDeveloperApi("list");
+
+    developerApiKeys = Array.isArray(result?.keys)
+      ? result.keys
+      : Array.isArray(result?.data)
+        ? result.data
+        : [];
+
+    renderDeveloperKeys();
+
+  } catch (error) {
+    console.error("API key loading error:", error);
+    container.innerHTML =
+      `<p>Unable to load API keys: ${safeText(error.message)}</p>`;
+  }
+}
+
+// -------------------------------------
+// DISPLAY API KEYS
+// -------------------------------------
+
+function renderDeveloperKeys() {
+  const container = document.getElementById("developerKeysList");
+  if (!container) return;
+
+  if (!developerApiKeys.length) {
+    container.innerHTML = "<p>You have not created any API keys yet.</p>";
+    return;
+  }
+
+  container.innerHTML = developerApiKeys.map(key => `
+    <div class="api-key-card">
+      <h3>${safeText(key.name || "API Key")}</h3>
+      <p>Status: ${safeText(key.status || "unknown")}</p>
+      <p>Created: ${key.created_at ? new Date(key.created_at).toLocaleString() : "Not available"}</p>
+      <p>Last used: ${key.last_used_at ? new Date(key.last_used_at).toLocaleString() : "Never"}</p>
+
+      <div class="api-key-actions">
+        <button type="button" onclick="rotateDeveloperKey('${safeText(key.id)}')">
+          Rotate
+        </button>
+
+        ${
+          key.status === "suspended"
+            ? `<button type="button" onclick="resumeDeveloperKey('${safeText(key.id)}')">Resume</button>`
+            : `<button type="button" onclick="suspendDeveloperKey('${safeText(key.id)}')">Suspend</button>`
+        }
+
+        <button type="button" onclick="revokeDeveloperKey('${safeText(key.id)}')">
+          Revoke
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// -------------------------------------
+// CREATE API KEY
+// -------------------------------------
+
+async function createDeveloperKey() {
+  const name = document.getElementById("apiKeyName")?.value.trim();
+
+  if (!name || name.length < 3 || name.length > 80) {
+    showMessage("API key name must be between 3 and 80 characters.", "error");
+    return;
+  }
+
+  const button = document.getElementById("createApiKeyBtn");
+  if (button) button.disabled = true;
+
+  try {
+    const result = await manageDeveloperApi("register", { name });
+
+    const secret =
+      result?.api_key ||
+      result?.key ||
+      result?.secret;
+
+    if (secret) {
+      const output = document.getElementById("newApiKeyOutput");
+
+      if (output) {
+        output.textContent = secret;
+        output.style.display = "block";
+      }
+
+      showMessage(
+        "API key created. Copy and store it securely; it may not be shown again.",
+        "success"
+      );
+    } else {
+      showMessage(
+        result?.message || "API key creation request completed.",
+        "success"
+      );
+    }
+
+    const input = document.getElementById("apiKeyName");
+    if (input) input.value = "";
+
+    await loadDeveloperKeys();
+
+  } catch (error) {
+    console.error("Create API key error:", error);
+    showMessage(error.message || "Could not create API key.", "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// ROTATE API KEY
+// -------------------------------------
+
+async function rotateDeveloperKey(keyId) {
+  if (!confirm("Rotate this API key? The old key may stop working.")) return;
+
+  try {
+    const result = await manageDeveloperApi("rotate", {
+      key_id: keyId
+    });
+
+    const secret =
+      result?.api_key ||
+      result?.key ||
+      result?.secret;
+
+    if (secret) {
+      const output = document.getElementById("newApiKeyOutput");
+
+      if (output) {
+        output.textContent = secret;
+        output.style.display = "block";
+      }
+    }
+
+    showMessage(
+      result?.message || "API key rotation completed.",
+      "success"
+    );
+
+    await loadDeveloperKeys();
+
+  } catch (error) {
+    console.error("Rotate API key error:", error);
+    showMessage(error.message || "Could not rotate API key.", "error");
+  }
+}
+
+// -------------------------------------
+// SUSPEND API KEY
+// -------------------------------------
+
+async function suspendDeveloperKey(keyId) {
+  if (!confirm("Suspend this API key?")) return;
+
+  try {
+    const result = await manageDeveloperApi("suspend", {
+      key_id: keyId
+    });
+
+    showMessage(result?.message || "API key suspended.", "success");
+    await loadDeveloperKeys();
+
+  } catch (error) {
+    console.error("Suspend API key error:", error);
+    showMessage(error.message || "Could not suspend API key.", "error");
+  }
+}
+
+// -------------------------------------
+// RESUME API KEY
+// -------------------------------------
+
+async function resumeDeveloperKey(keyId) {
+  if (!confirm("Resume this API key?")) return;
+
+  try {
+    const result = await manageDeveloperApi("resume", {
+      key_id: keyId
+    });
+
+    showMessage(result?.message || "API key resumed.", "success");
+    await loadDeveloperKeys();
+
+  } catch (error) {
+    console.error("Resume API key error:", error);
+    showMessage(error.message || "Could not resume API key.", "error");
+  }
+}
+
+// -------------------------------------
+// REVOKE API KEY
+// -------------------------------------
+
+async function revokeDeveloperKey(keyId) {
+  if (!confirm("Permanently revoke this API key? This cannot be undone.")) return;
+
+  try {
+    const result = await manageDeveloperApi("revoke", {
+      key_id: keyId
+    });
+
+    showMessage(result?.message || "API key revoked.", "success");
+    await loadDeveloperKeys();
+
+  } catch (error) {
+    console.error("Revoke API key error:", error);
+    showMessage(error.message || "Could not revoke API key.", "error");
+  }
+}
+
+// -------------------------------------
+// COPY NEW API KEY
+// -------------------------------------
+
+async function copyNewApiKey() {
+  const output = document.getElementById("newApiKeyOutput");
+  const key = output?.textContent?.trim();
+
+  if (!key) {
+    showMessage("There is no new API key to copy.", "error");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(key);
+    showMessage("API key copied. Store it securely.", "success");
+  } catch (error) {
+    showMessage("Could not copy the API key. Select and copy it manually.", "error");
+  }
+}
+
+// -------------------------------------
+// DEVELOPER CENTRE BUTTONS
+// -------------------------------------
+
+document.getElementById("createApiKeyBtn")
+  ?.addEventListener("click", createDeveloperKey);
+
+document.getElementById("copyNewApiKeyBtn")
+  ?.addEventListener("click", copyNewApiKey);
+// =====================================
+// PART 6: ADMIN CENTRE
+// =====================================
+
+// -------------------------------------
+// ADMIN PERMISSION CHECK
+// -------------------------------------
+
+let isS2027Admin = false;
+
+async function checkAdminAccess() {
+  if (!currentUser) {
+    isS2027Admin = false;
+    return false;
+  }
+
+  try {
+    const { data, error } = await db
+      .from("profiles")
+      .select("role")
+      .eq("id", currentUser.id)
+      .single();
+
+    if (error) throw error;
+
+    isS2027Admin = ["admin", "super_admin"].includes(
+      String(data?.role || "").toLowerCase()
+    );
+
+    const adminNav = document.getElementById("adminNav");
+    if (adminNav) {
+      adminNav.style.display = isS2027Admin ? "" : "none";
+    }
+
+    return isS2027Admin;
+
+  } catch (error) {
+    console.error("Admin access check:", error);
+    isS2027Admin = false;
+    return false;
+  }
+}
+
+function requireAdmin() {
+  if (!currentUser || !isS2027Admin) {
+    showMessage("You are not authorised to perform this admin action.", "error");
+    return false;
+  }
+
+  return true;
+}
+
+// -------------------------------------
+// ADMIN EDGE FUNCTION CALL
+// -------------------------------------
+
+async function callAdminFunction(functionName, body = {}) {
+  if (!requireAdmin()) {
+    throw new Error("Admin access required.");
+  }
+
+  const { data, error } = await db.functions.invoke(
+    functionName,
+    { body }
+  );
+
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+
+  return data;
+}
+
+// -------------------------------------
+// CONNECTION STATUS DISPLAY
+// -------------------------------------
+
+function showAdminResult(elementId, message, success = true) {
+  const element = document.getElementById(elementId);
+  if (!element) {
+    showMessage(message, success ? "success" : "error");
+    return;
+  }
+
+  element.textContent = message;
+  element.className = success ? "admin-result success" : "admin-result error";
+}
+
+// -------------------------------------
+// SMEAPI CONNECTION TEST
+// -------------------------------------
+
+async function testSMEAPIConnection() {
+  if (!requireAdmin()) return;
+
+  const button = document.getElementById("testSMEAPIBtn");
+  if (button) button.disabled = true;
+
+  showAdminResult("smeapiConnectionResult", "Testing SMEAPI connection...");
+
+  try {
+    const result = await callAdminFunction(
+      "smeapi-connection-check",
+      {}
+    );
+
+    showAdminResult(
+      "smeapiConnectionResult",
+      result?.message || "SMEAPI connection test completed.",
+      result?.success !== false
+    );
+
+  } catch (error) {
+    console.error("SMEAPI test:", error);
+    showAdminResult(
+      "smeapiConnectionResult",
+      error.message || "SMEAPI connection failed.",
+      false
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// PAYSTACK CONNECTION TEST
+// -------------------------------------
+
+async function testPaystackConnection() {
+  if (!requireAdmin()) return;
+
+  const button = document.getElementById("testPaystackBtn");
+  if (button) button.disabled = true;
+
+  showAdminResult("paystackConnectionResult", "Testing Paystack connection...");
+
+  try {
+    const result = await callAdminFunction(
+      "paystack-connection-check",
+      {}
+    );
+
+    showAdminResult(
+      "paystackConnectionResult",
+      result?.message || "Paystack connection test completed.",
+      result?.success !== false
+    );
+
+  } catch (error) {
+    console.error("Paystack test:", error);
+    showAdminResult(
+      "paystackConnectionResult",
+      error.message || "Paystack connection failed.",
+      false
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// SMEAPI CATALOGUE SYNC
+// -------------------------------------
+
+async function syncSMEAPICatalogue() {
+  if (!requireAdmin()) return;
+
+  if (!confirm("Synchronise the SMEAPI provider catalogue?")) return;
+
+  const button = document.getElementById("syncSMEAPICatalogueBtn");
+  if (button) button.disabled = true;
+
+  showAdminResult("catalogueSyncResult", "Synchronising catalogue...");
+
+  try {
+    const result = await callAdminFunction(
+      "smeapi-sync-catalogue",
+      {}
+    );
+
+    showAdminResult(
+      "catalogueSyncResult",
+      result?.message || "Catalogue synchronisation completed.",
+      result?.success !== false
+    );
+
+    await loadServices();
+
+  } catch (error) {
+    console.error("Catalogue sync:", error);
+    showAdminResult(
+      "catalogueSyncResult",
+      error.message || "Catalogue synchronisation failed.",
+      false
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// DATA DRY RUN
+// -------------------------------------
+
+async function runDataDryRun() {
+  if (!requireAdmin()) return;
+
+  const serviceId = document.getElementById("dryRunServiceId")?.value.trim();
+  const phone = document.getElementById("dryRunPhone")?.value.trim();
+
+  if (!serviceId) {
+    showMessage("Enter a service ID for the dry-run.", "error");
+    return;
+  }
+
+  if (phone && !validNigerianPhone(phone)) {
+    showMessage("Enter a valid Nigerian phone number.", "error");
+    return;
+  }
+
+  const button = document.getElementById("runDataDryRunBtn");
+  if (button) button.disabled = true;
+
+  showAdminResult("dataDryRunResult", "Running dry-run...");
+
+  try {
+    const result = await callAdminFunction(
+      "smeapi-data-dry-run",
+      {
+        service_id: serviceId,
+        customer_identifier: phone || null
+      }
+    );
+
+    showAdminResult(
+      "dataDryRunResult",
+      result?.message || JSON.stringify(result),
+      result?.success !== false
+    );
+
+  } catch (error) {
+    console.error("Data dry-run:", error);
+    showAdminResult(
+      "dataDryRunResult",
+      error.message || "Data dry-run failed.",
+      false
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+// -------------------------------------
+// PROVIDER CATALOGUE REVIEW
+// -------------------------------------
+
+async function reviewProviderCatalogue(decision) {
+  if (!requireAdmin()) return;
+
+  if (!["approve", "reject"].includes(decision)) {
+    showMessage("Invalid review decision.", "error");
+    return;
+  }
+
+  const catalogueId =
+    document.getElementById("reviewCatalogueId")?.value.trim();
+
+  const notes =
+    document.getElementById("reviewCatalogueNotes")?.value.trim() || "";
+
+  if (!catalogueId) {
+    showMessage("Enter the provider catalogue ID.", "error");
+    return;
+  }
+
+  const confirmation = decision === "approve"
+    ? "Approve this provider catalogue entry?"
+    : "Reject this provider catalogue entry?";
+
+  if (!confirm(confirmation)) return;
+
+  try {
+    const result = await callAdminFunction(
+      "s2027-admin-review-provider-catalogue",
+      {
+        catalogue_id: catalogueId,
+        decision,
+        notes
+      }
+    );
+
+    showAdminResult(
+      "catalogueReviewResult",
+      result?.message || `Catalogue entry ${decision}d.`,
+      result?.success !== false
+    );
+
+  } catch (error) {
+    console.error("Provider review:", error);
+    showAdminResult(
+      "catalogueReviewResult",
+      error.message || "Provider catalogue review failed.",
+      false
+    );
+  }
+}
+
+// -------------------------------------
+// ADMIN BUTTON CONNECTIONS
+// -------------------------------------
+
+document.getElementById("testSMEAPIBtn")
+  ?.addEventListener("click", testSMEAPIConnection);
+
+document.getElementById("testPaystackBtn")
+  ?.addEventListener("click", testPaystackConnection);
+
+document.getElementById("syncSMEAPICatalogueBtn")
+  ?.addEventListener("click", syncSMEAPICatalogue);
+
+document.getElementById("runDataDryRunBtn")
+  ?.addEventListener("click", runDataDryRun);
+
+document.getElementById("approveCatalogueBtn")
+  ?.addEventListener("click", () => reviewProviderCatalogue("approve"));
+
+document.getElementById("rejectCatalogueBtn")
+  ?.addEventListener("click", () => reviewProviderCatalogue("reject"));
+// =====================================
+// PART 7: APPLICATION STARTUP
+// =====================================
+
+// -------------------------------------
+// PAGE NAVIGATION
+// -------------------------------------
+
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.style.display = "none";
+  });
+
+  const selectedPage = document.getElementById(pageId);
+
+  if (selectedPage) {
+    selectedPage.style.display = "block";
+  }
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
+  });
+
+  // Load page-specific information
+  if (pageId === "transactionsPage") {
+    loadTransactions();
+  }
+
+  if (pageId === "airtimePage" || pageId === "dataPage") {
+    loadServices();
+  }
+
+  if (pageId === "giveawaysPage") {
+    loadGiveaways();
+    loadMyGiveaways();
+    loadMyGiveawayEntries();
+  }
+
+  if (pageId === "referralsPage") {
+    loadReferrals();
+  }
+
+  if (pageId === "developerPage") {
+    loadDeveloperKeys();
+  }
+
+  if (pageId === "adminPage") {
+    checkAdminAccess();
+  }
+}
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
+});
+
+// -------------------------------------
+// AUTHENTICATION STATE
+// -------------------------------------
+
+async function handleUserSession(session) {
+  currentUser = session?.user || null;
+
+  const authSection = document.getElementById("authSection");
+  const appSection = document.getElementById("appSection");
+
+  if (!currentUser) {
+    if (authSection) authSection.style.display = "block";
+    if (appSection) appSection.style.display = "none";
+    isS2027Admin = false;
+    return;
+  }
+
+  if (authSection) authSection.style.display = "none";
+  if (appSection) appSection.style.display = "block";
+
+  try {
+    await loadProfile();
+    await loadWallet();
+    await loadServices();
+    await loadTransactions();
+    await checkAdminAccess();
+    await applyPendingReferralCode();
+    await loadReferrals();
+
+    showPage("dashboardPage");
+
+  } catch (error) {
+    console.error("Application loading error:", error);
+    showMessage("Some account information could not be loaded.", "error");
+  }
+}
+
+// -------------------------------------
+// AUTH STATE LISTENER
+// -------------------------------------
+
+db.auth.onAuthStateChange(async (event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    isS2027Admin = false;
+    await handleUserSession(null);
+    return;
+  }
+
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+    await handleUserSession(session);
+  }
+});
+
+// -------------------------------------
+// INITIAL SESSION CHECK
+// -------------------------------------
+
+async function initializeS2027() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    await handleUserSession(data.session);
+
+  } catch (error) {
+    console.error("S 2027 startup error:", error);
+    showMessage("Unable to start the application. Refresh the page.", "error");
+  }
+}
+
+// -------------------------------------
+// LOGOUT
+// -------------------------------------
+
+async function logoutUser() {
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    showMessage("You have logged out.", "success");
+
+  } catch (error) {
+    console.error("Logout error:", error);
+    showMessage("Unable to log out.", "error");
+  }
+}
+
+document.getElementById("logoutBtn")
+  ?.addEventListener("click", logoutUser);
+
+// -------------------------------------
+// START APPLICATION
+// -------------------------------------
+
+initializeS2027();
+
+</script>
+</body>
+</html>
+    
+    
+    
