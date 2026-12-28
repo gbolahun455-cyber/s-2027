@@ -210,7 +210,10 @@ async function providerCheck(fn){try{const d=await invoke(fn,{});notifyBox('prov
 function copy(t){if(!t)return; navigator.clipboard?.writeText(t).then(()=>toast('Copied.')).catch(()=>toast('Could not copy automatically.'))}
 window.S2027={go:nav,refresh,network,selectPlan,filterPlans,buyAirtime,buyData,fund,applyReferral,giveawayTab,loadGiveaways,createGiveaway,joinGiveaway,saveProfile,registerWebsite,loadWebsites,adminStatus,syncCatalogue,providerCheck,copy,signOut:async()=>{await sb.auth.signOut()}};
 })();
-  <script>
+
+</script>
+
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./pwabuilder-sw.js")
@@ -219,6 +222,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-</script>
+
 </body>
 </html>
