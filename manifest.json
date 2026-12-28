@@ -1,20 +1,27 @@
 {
   "background_color": "#ffffff",
-  "dir": "ltr",
+  "theme_color": "#351078",
   "display": "standalone",
-  "name": "S 2027 VTU",
   "orientation": "portrait",
-  "scope": "/s-2027/",
+  "name": "S 2027 VTU",
   "short_name": "S 2027",
-  "start_url": "/s-2027/",
-  "theme_color": "#111827",
   "description": "S 2027 — VTU Services Powered by SliteHub",
+  "start_url": "/s-2027/",
+  "scope": "/s-2027/",
   "id": "/s-2027/",
   "lang": "en",
-  "share_target": {
-    "method": "GET"
-  },
-  "categories": [
-    "utilities"
+  "icons": [
+    {
+      "src": "/s-2027/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/s-2027/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
