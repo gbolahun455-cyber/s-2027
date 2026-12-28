@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.gbolahun455_cyber.twa",
+      "sha256_cert_fingerprints": [
+        "F9:83:F1:49:5D:4E:A9:F6:00:50:C4:66:0F:7F:C6:02:33:27:AA:5C:33:17:89:F6:BE:AC:79:F5:A2:A1:E5:7D"
+      ]
+    }
+  }
+]
